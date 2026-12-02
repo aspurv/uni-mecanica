@@ -17,9 +17,6 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      if (window.innerWidth <= 768) {
-        setSidebarOpen(false);
-      }
       const stored = localStorage.getItem('uni_session');
       if (stored) {
         try {
@@ -36,13 +33,6 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
       }
     }
   }, [initialRole]);
-
-  const navigateTo = (section: 'home' | 'horario') => {
-    setCurrentSection(section);
-    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-      setSidebarOpen(false);
-    }
-  };
 
   const handleLogout = () => {
     if (typeof window !== 'undefined') {
@@ -83,46 +73,61 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
       </header>
 
       <div className="dashboard-body">
-        {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />}
         {/* Apple macOS style translucent sidebar */}
         <aside className={`apple-sidebar ${sidebarOpen ? 'open' : 'collapsed'}`}>
-          <div className="sidebar-section-title">PORTAL ACADÉMICO</div>
-          <nav className="sidebar-nav-list">
-            <button
-              className={`apple-nav-item ${currentSection === 'home' ? 'active' : ''}`}
-              onClick={() => navigateTo('home')}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
-              <span>Panel Principal</span>
-            </button>
+          <div className="sidebar-inner">
+            <div className="sidebar-section-title">PORTAL ACADÉMICO</div>
+            <nav className="sidebar-nav-list">
+              <button
+                className={`apple-nav-item ${currentSection === 'home' ? 'active' : ''}`}
+                onClick={() => setCurrentSection('home')}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+                <span>Panel Principal</span>
+              </button>
 
-            <button
-              className={`apple-nav-item ${currentSection === 'horario' ? 'active' : ''}`}
-              onClick={() => navigateTo('horario')}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              <span>Horario Académico</span>
-            </button>
-          </nav>
+              <button
+                className={`apple-nav-item ${currentSection === 'horario' ? 'active' : ''}`}
+                onClick={() => setCurrentSection('horario')}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Horario Académico</span>
+              </button>
+            </nav>
 
-          <div className="sidebar-footer">
-            <div className="system-pill">
-              <span className="pulse-dot"></span>
-              <span>Sistema activo 2026-I</span>
+            <div className="sidebar-footer">
+              <div className="system-pill">
+                <span className="pulse-dot"></span>
+                <span>Sistema activo 2026-I</span>
+              </div>
             </div>
           </div>
         </aside>
 
         {/* Main Content Stage */}
         <main className="apple-main-stage">
+          <div className="mobile-section-tabs">
+            <button
+              className={`mobile-tab-btn ${currentSection === 'home' ? 'active' : ''}`}
+              onClick={() => setCurrentSection('home')}
+            >
+              Panel Principal
+            </button>
+            <button
+              className={`mobile-tab-btn ${currentSection === 'horario' ? 'active' : ''}`}
+              onClick={() => setCurrentSection('horario')}
+            >
+              Horario Académico
+            </button>
+          </div>
           {currentSection === 'home' ? (
             <div className="apple-home-view">
               {/* Apple Hero Header Banner */}
@@ -320,22 +325,41 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
         /* Apple Sidebar */
         .apple-sidebar {
           width: 250px;
+          flex-shrink: 0;
+          overflow: hidden;
           background: rgba(18, 18, 19, 0.7);
           backdrop-filter: blur(25px);
           -webkit-backdrop-filter: blur(25px);
           border-right: 1px solid rgba(255, 255, 255, 0.08);
+          transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.38s ease, background-color 0.38s ease;
+          will-change: width;
+        }
+
+        .sidebar-inner {
+          width: 250px;
+          height: 100%;
           padding: 24px 14px;
           display: flex;
           flex-direction: column;
           gap: 16px;
-          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+          opacity: 1;
+          transform: translateX(0);
+          transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .apple-sidebar.collapsed {
           width: 0;
-          padding: 0;
-          overflow: hidden;
-          border-right: none;
+          border-right-color: transparent;
+          pointer-events: none;
+        }
+
+        .apple-sidebar.collapsed .sidebar-inner {
+          opacity: 0;
+          transform: translateX(-18px);
+        }
+
+        .mobile-section-tabs {
+          display: none;
         }
 
         .sidebar-section-title {
@@ -551,13 +575,38 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
           text-decoration: underline;
         }
 
-        .sidebar-backdrop {
-          display: none;
-        }
-
         @media (max-width: 768px) {
+          .sidebar-toggle,
+          .apple-sidebar {
+            display: none !important;
+          }
+          .mobile-section-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: rgba(22, 22, 23, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 980px;
+            padding: 4px;
+          }
+          .mobile-tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: #86868b;
+            font-size: 12.5px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 980px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+          }
+          .mobile-tab-btn.active {
+            background: #0071e3;
+            color: #ffffff;
+          }
           .apple-main-stage {
-            padding: 20px 16px;
+            padding: 18px 16px;
           }
           .apple-hero-card {
             padding: 28px 20px;
@@ -572,21 +621,6 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
           }
           .apple-grid-cards {
             grid-template-columns: 1fr;
-          }
-          .sidebar-backdrop {
-            display: block;
-            position: fixed;
-            inset: 48px 0 0 0;
-            background: rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(4px);
-            z-index: 140;
-          }
-          .apple-sidebar {
-            position: fixed;
-            top: 48px;
-            bottom: 0;
-            left: 0;
-            z-index: 150;
           }
         }
 
