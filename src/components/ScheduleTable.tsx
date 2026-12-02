@@ -1,181 +1,233 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  type ScheduleData,
+  TIME_SLOTS,
+  DAYS,
+  DEFAULT_COURSES,
+  formatCourseString,
+  getDefaultScheduleData,
+  getWeekInfo,
+  STORAGE_KEY,
+  WEEK_OFFSET_KEY,
+  FILTER_KEY,
+} from '../types/schedule';
+import { downloadICS, generateGoogleCalendarUrl } from '../utils/calendarExport';
 
-interface HorarioData {
-  tablaCuerpo: string;
-  datos: string[][];
+export type ViewMode = 'week' | 'agenda';
+
+interface CourseStyle {
+  bg: string;
+  border: string;
+  text: string;
+  dot: string;
 }
 
-const DEFAULT_SCHEDULE: HorarioData = {
-  tablaCuerpo: 'tablaCuerpo',
-  datos: [
-    ['07-08', '', '', '', '', '', '', ''],
-    ['08-09', '', 'MC510-C/D / VIRTUAL(T)', 'MC520-C/D / VIRTUAL(T)', '', 'MC500-C/D / VIRTUAL(T)', '', ''],
-    ['09-10', '', '', 'MC510-C/D / VIRTUAL(T)', '', '', '', ''],
-    ['10-11', '', 'MC510-C/D / VIRTUAL(T)', '', '', '', '', ''],
-    ['11-12', '', '', '', '', '', '', ''],
-    ['12-13', '', '', '', '', '', '', ''],
-    ['13-14', '', '', '', '', '', '', ''],
-    ['14-15', '', '', '', '', 'MC520-C/D / VIRTUAL(T)', '', ''],
-    ['15-16', '', '', '', '', '', '', ''],
-    ['16-17', '', '', '', '', '', '', ''],
-    ['17-18', '', '', 'MC520-C/D / VIRTUAL(T)', '', '', '', ''],
-    ['18-19', '', '', '', '', '', '', ''],
-    ['19-20', '', '', '', '', '', '', ''],
-    ['20-21', '', '', '', '', '', '', ''],
-    ['21-22', '', '', '', '', '', '', ''],
-    ['22-23', '', '', '', '', '', '', '']
-  ]
-};
-
-const DIAS = ['Hora', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-const COURSES = ['Todos', 'MC510', 'MC520', 'MC500'];
+const DEFAULT_SCHEDULE = getDefaultScheduleData();
 
 export default function ScheduleTable() {
+  // Estado principal
+  const [scheduleData, setScheduleData] = useState<ScheduleData>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {
+          return DEFAULT_SCHEDULE;
+        }
+      }
+    }
+    return DEFAULT_SCHEDULE;
+  });
+
+  const [weekOffset, setWeekOffset] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(WEEK_OFFSET_KEY);
+      if (stored) return parseInt(stored, 10);
+    }
+    return 0;
+  });
+
+  const [viewMode, setViewMode] = useState<ViewMode>('week');
+  const [filterCourse, setFilterCourse] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(FILTER_KEY) || 'Todos';
+    }
+    return 'Todos';
+  });
+
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
-  const [filterCourse, setFilterCourse] = useState<string>('Todos');
   const [currentDayIdx, setCurrentDayIdx] = useState<number>(-1);
   const [currentHourStr, setCurrentHourStr] = useState<string>('');
   const [activeCourseNow, setActiveCourseNow] = useState<string | null>(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+
+  // Week info derivado
+  const weekInfo = useMemo(() => getWeekInfo(weekOffset), [weekOffset]);
+
+  // Persistencia
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
+  }, [scheduleData]);
 
   useEffect(() => {
-    // Detectar día de hoy (1 = Lunes, ..., 7 = Domingo)
-    const now = new Date();
-    const day = now.getDay();
-    const mappedDay = day === 0 ? 7 : day; // Domingo = 7
-    setCurrentDayIdx(mappedDay);
+    localStorage.setItem(WEEK_OFFSET_KEY, String(weekOffset));
+  }, [weekOffset]);
 
-    const hour = now.getHours();
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    const slot = `${pad(hour)}-${pad(hour + 1)}`;
-    setCurrentHourStr(slot);
+  useEffect(() => {
+    localStorage.setItem(FILTER_KEY, filterCourse);
+  }, [filterCourse]);
 
-    // Buscar si hay clase ahora
-    const row = DEFAULT_SCHEDULE.datos.find(r => r[0] === slot);
-    if (row && row[mappedDay]) {
-      setActiveCourseNow(row[mappedDay]);
-    } else {
-      setActiveCourseNow(null);
-    }
+  // Detectar hora actual y día
+  useEffect(() => {
+    const updateCurrentTime = () => {
+      const now = new Date();
+      const day = now.getDay();
+      const mappedDay = day === 0 ? 7 : day;
+      setCurrentDayIdx(mappedDay);
+
+      const hour = now.getHours();
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const slot = `${pad(hour)}-${pad(hour + 1)}`;
+      setCurrentHourStr(slot);
+
+      // Buscar clase actual solo en semana actual
+      if (weekOffset === 0) {
+        const row = scheduleData.slots.find(
+          s => s.startTime === `${pad(hour)}:00` && s.day === mappedDay && s.course
+        );
+        setActiveCourseNow(row?.course ? formatCourseString(row.course) : null);
+      } else {
+        setActiveCourseNow(null);
+      }
+    };
+
+    updateCurrentTime();
+    const interval = setInterval(updateCurrentTime, 60000);
+    return () => clearInterval(interval);
+  }, [weekOffset, scheduleData.slots]);
+
+  // Navegación de semana
+  const goToWeek = useCallback((offset: number) => {
+    setWeekOffset(offset);
   }, []);
 
-  const getCourseStyle = (course: string) => {
-    if (course.includes('MC510')) {
-      return {
-        bg: 'rgba(0, 113, 227, 0.15)',
-        border: 'rgba(0, 113, 227, 0.35)',
-        text: '#2997ff',
-        dot: '#2997ff'
-      };
+  const goToToday = useCallback(() => {
+    setWeekOffset(0);
+  }, []);
+
+  // Estilos por curso
+  const getCourseStyle = useCallback((courseCode: string): CourseStyle => {
+    if (courseCode.includes('MC510')) {
+      return { bg: 'rgba(0, 113, 227, 0.15)', border: 'rgba(0, 113, 227, 0.35)', text: '#2997ff', dot: '#2997ff' };
     }
-    if (course.includes('MC520')) {
-      return {
-        bg: 'rgba(175, 82, 222, 0.15)',
-        border: 'rgba(175, 82, 222, 0.35)',
-        text: '#bf5af2',
-        dot: '#bf5af2'
-      };
+    if (courseCode.includes('MC520')) {
+      return { bg: 'rgba(175, 82, 222, 0.15)', border: 'rgba(175, 82, 222, 0.35)', text: '#bf5af2', dot: '#bf5af2' };
     }
-    if (course.includes('MC500')) {
-      return {
-        bg: 'rgba(48, 209, 88, 0.15)',
-        border: 'rgba(48, 209, 88, 0.35)',
-        text: '#30d158',
-        dot: '#30d158'
-      };
+    if (courseCode.includes('MC500')) {
+      return { bg: 'rgba(48, 209, 88, 0.15)', border: 'rgba(48, 209, 88, 0.35)', text: '#30d158', dot: '#30d158' };
     }
+    return { bg: 'rgba(255, 255, 255, 0.08)', border: 'rgba(255, 255, 255, 0.12)', text: '#f5f5f7', dot: '#86868b' };
+  }, []);
+
+  const getCourseStyleFromCourse = useCallback((course: { code: string; color: string }): CourseStyle => {
     return {
-      bg: 'rgba(255, 255, 255, 0.08)',
-      border: 'rgba(255, 255, 255, 0.12)',
-      text: '#f5f5f7',
-      dot: '#86868b'
+      bg: `${course.color}22`, // 15% opacity
+      border: `${course.color}59`, // 35% opacity
+      text: course.color,
+      dot: course.color,
     };
+  }, []);
+
+  // Cursos disponibles para filtro
+  const availableCourses = useMemo(() => {
+    const codes = new Set<string>();
+    scheduleData.slots.forEach(slot => {
+      if (slot.course) codes.add(slot.course.code);
+    });
+    return ['Todos', ...Array.from(codes).sort()];
+  }, [scheduleData.slots]);
+
+  // Datos organizados por slot de tiempo para vista semana
+  const weekTableData = useMemo(() => {
+    return TIME_SLOTS.map(timeSlot => {
+      const [start] = timeSlot.split('-');
+      const slotsForTime = scheduleData.slots.filter(s => s.startTime === `${start}:00`);
+      const row: (string | null)[] = [timeSlot];
+
+      DAYS.forEach((_, dayIdx) => {
+        const slot = slotsForTime.find(s => s.day === dayIdx + 1);
+        row.push(slot?.course ? formatCourseString(slot.course) : null);
+      });
+
+      return row;
+    });
+  }, [scheduleData.slots]);
+
+  // Datos para vista agenda
+  const agendaItems = useMemo(() => {
+    return scheduleData.slots
+      .filter(s => s.course && (filterCourse === 'Todos' || s.course.code === filterCourse))
+      .sort((a, b) => a.day - b.day || a.startTime.localeCompare(b.startTime))
+      .map(slot => ({
+        day: DAYS[slot.day - 1],
+        time: `${slot.startTime.slice(0,5)} - ${slot.endTime.slice(0,5)}`,
+        course: slot.course!,
+        isToday: weekOffset === 0 && slot.day === currentDayIdx,
+        isCurrent: weekOffset === 0 && slot.startTime === `${currentHourStr.split('-')[0]}:00` && slot.day === currentDayIdx,
+      }));
+  }, [scheduleData.slots, weekOffset, currentDayIdx, currentHourStr]);
+
+  // Manejo de exportación
+  const handleExportICS = () => {
+    downloadICS(scheduleData, weekOffset);
+    setShowExportMenu(false);
   };
+
+  const handleExportGoogle = () => {
+    window.open(generateGoogleCalendarUrl(scheduleData, weekOffset), '_blank');
+    setShowExportMenu(false);
+  };
+
+  // Renderizado condicional según vista
+  if (viewMode === 'agenda') {
+    return (
+      <div className="apple-schedule-container">
+        {renderHeader()}
+        {renderFilterBar()}
+        {selectedCourse && renderCourseDetail()}
+        <div className="agenda-view">
+          {renderAgendaList()}
+        </div>
+        {renderStyles()}
+      </div>
+    );
+  }
 
   return (
     <div className="apple-schedule-container">
-      {/* Apple Header */}
-      <div className="schedule-headline-block">
-        <div>
-          <span className="apple-category">Planificación Académica 2026</span>
-          <h1 className="schedule-main-title">Horario Oficial de Asignaturas</h1>
-          <p className="schedule-desc">Facultad de Ingeniería Mecánica · Ciclo 2024-II / Definitivo</p>
-        </div>
-        <div className="apple-badges-row">
-          {activeCourseNow ? (
-            <span className="apple-status-pill live-pill">
-              <span className="live-dot" /> EN CURSO AHORA: {activeCourseNow.split(' ')[0]}
-            </span>
-          ) : (
-            <span className="apple-status-pill neutral">Sin clase en este momento</span>
-          )}
-          <span className="apple-status-pill green">● Definitivo</span>
-          <span className="apple-status-pill neutral">16 hrs / sem</span>
-        </div>
-      </div>
-
-      {/* Course Filter Bar (Pill Filter) */}
-      <div className="filter-bar">
-        <span className="filter-label">Filtrar asignatura:</span>
-        <div className="filter-pills">
-          {COURSES.map((c) => (
-            <button
-              key={c}
-              className={`filter-btn ${filterCourse === c ? 'active' : ''}`}
-              onClick={() => setFilterCourse(c)}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Selected Course Floating Banner */}
-      {selectedCourse && (
-        <div className="course-detail-callout">
-          <div className="detail-left">
-            <span className="detail-pill" style={{ color: getCourseStyle(selectedCourse).text }}>
-              {selectedCourse.split(' ')[0]}
-            </span>
-            <div>
-              <h4 className="detail-title">{selectedCourse}</h4>
-              <p className="detail-meta">Modalidad Virtual Teórico · FIM UNI</p>
-            </div>
-          </div>
-          <div className="detail-actions">
-            <button 
-              className="apple-primary-mini-btn"
-              onClick={() => alert(`Conectando a sala virtual de ${selectedCourse.split(' ')[0]}...`)}
-            >
-              Entrar a sala
-            </button>
-            <button className="apple-close-btn" onClick={() => setSelectedCourse(null)} aria-label="Cerrar">
-              Cerrar
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Modern Apple Frosted Table */}
+      {renderHeader()}
+      {renderFilterBar()}
+      {selectedCourse && renderCourseDetail()}
       <div className="table-wrapper-apple">
         <table className="apple-schedule-table">
           <thead>
             <tr>
-              {DIAS.map((dia, idx) => {
-                const isToday = idx === currentDayIdx;
-                return (
-                  <th key={idx} className={`${idx === 0 ? 'th-hour' : ''} ${isToday ? 'th-today' : ''}`}>
-                    {dia}
-                    {isToday && <span className="today-badge">Hoy</span>}
-                  </th>
-                );
-              })}
+              <th className="th-hour">Hora</th>
+              {DAYS.map((dia, idx) => (
+                <th key={idx} className={idx + 1 === currentDayIdx && weekOffset === 0 ? 'th-today' : ''}>
+                  {dia}
+                  {idx + 1 === currentDayIdx && weekOffset === 0 && <span className="today-badge">Hoy</span>}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {DEFAULT_SCHEDULE.datos.map((row, rIdx) => {
+            {weekTableData.map((row, rIdx) => {
               const hour = row[0];
-              const isCurrentHour = hour === currentHourStr;
+              const isCurrentHour = hour === currentHourStr && weekOffset === 0;
               const days = row.slice(1);
+
               return (
                 <tr key={rIdx} className={isCurrentHour ? 'tr-current-hour' : ''}>
                   <td className={`td-hour ${isCurrentHour ? 'td-hour-current' : ''}`}>
@@ -183,7 +235,7 @@ export default function ScheduleTable() {
                   </td>
                   {days.map((cell, cIdx) => {
                     const dayNumber = cIdx + 1;
-                    const isTodayCell = dayNumber === currentDayIdx;
+                    const isTodayCell = dayNumber === currentDayIdx && weekOffset === 0;
 
                     if (!cell) {
                       return <td key={cIdx} className={`td-empty ${isTodayCell ? 'td-today-col' : ''}`} />;
@@ -199,7 +251,7 @@ export default function ScheduleTable() {
                           style={{
                             backgroundColor: style.bg,
                             borderColor: style.border,
-                            color: style.text
+                            color: style.text,
                           }}
                           onClick={() => setSelectedCourse(cell)}
                         >
@@ -215,7 +267,194 @@ export default function ScheduleTable() {
           </tbody>
         </table>
       </div>
+      {renderStyles()}
+    </div>
+  );
 
+  // --- Sub-componentes de renderizado ---
+
+  function renderHeader() {
+    const weekLabel = weekInfo.isCurrentWeek
+      ? 'Esta semana'
+      : `${weekInfo.startDate.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })} - ${weekInfo.endDate.toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+
+    return (
+      <div className="schedule-headline-block">
+        <div>
+          <span className="apple-category">Planificación Académica 2026</span>
+          <h1 className="schedule-main-title">Horario Oficial de Asignaturas</h1>
+          <p className="schedule-desc">Facultad de Ingeniería Mecánica · Ciclo 2024-II / Definitivo</p>
+        </div>
+        <div className="apple-header-actions">
+          <div className="week-navigator">
+            <button className="nav-btn" onClick={() => goToWeek(weekOffset - 1)} aria-label="Semana anterior">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            </button>
+            <span className="week-label">{weekLabel}</span>
+            <button className="nav-btn" onClick={() => goToWeek(weekOffset + 1)} aria-label="Semana siguiente">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+          </div>
+          {!weekInfo.isCurrentWeek && (
+            <button className="today-btn" onClick={goToToday}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+              Hoy
+            </button>
+          )}
+          <div className="view-selector">
+            <button className={`view-btn ${viewMode === 'week' ? 'active' : ''}`} onClick={() => setViewMode('week')} aria-label="Vista semana">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+            </button>
+            <button className={`view-btn ${viewMode === 'agenda' ? 'active' : ''}`} onClick={() => setViewMode('agenda')} aria-label="Vista agenda">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="9" y1="18" x2="9" y2="6" /><line x1="15" y1="18" x2="15" y2="6" /><line x1="21" y1="18" x2="21" y2="6" /><line x1="3" y1="18" x2="3" y2="6" /></svg>
+            </button>
+          </div>
+          <div className="export-menu">
+            <button className="export-btn" onClick={() => setShowExportMenu(!showExportMenu)} aria-label="Exportar horario">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+            </button>
+            {showExportMenu && (
+              <div className="export-dropdown">
+                <button className="export-item" onClick={handleExportICS}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg>
+                  Descargar .ics (Apple Calendar, Outlook)
+                </button>
+                <button className="export-item" onClick={handleExportGoogle}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                  Abrir en Google Calendar
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="apple-badges-row">
+            {activeCourseNow ? (
+              <span className="apple-status-pill live-pill">
+                <span className="live-dot" /> EN CURSO AHORA: {activeCourseNow.split(' ')[0]}
+              </span>
+            ) : (
+              <span className="apple-status-pill neutral">Sin clase en este momento</span>
+            )}
+            <span className="apple-status-pill green">● Definitivo</span>
+            <span className="apple-status-pill neutral">16 hrs / sem</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function renderFilterBar() {
+    return (
+      <div className="filter-bar">
+        <span className="filter-label">Filtrar asignatura:</span>
+        <div className="filter-pills">
+          {availableCourses.map((c) => (
+            <button
+              key={c}
+              className={`filter-btn ${filterCourse === c ? 'active' : ''}`}
+              onClick={() => setFilterCourse(c)}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function renderCourseDetail() {
+    if (!selectedCourse) return null;
+    const courseCode = selectedCourse.split(' ')[0];
+    const courseDef = DEFAULT_COURSES.find(c => c.code === courseCode);
+    const style = courseDef ? getCourseStyleFromCourse(courseDef) : getCourseStyle(selectedCourse);
+
+    return (
+      <div className="course-detail-callout">
+        <div className="detail-left">
+          <span className="detail-pill" style={{ color: style.text, borderColor: style.border, background: style.bg }}>
+            {courseCode}
+          </span>
+          <div>
+            <h4 className="detail-title">{selectedCourse}</h4>
+            <p className="detail-meta">
+              {courseDef ? `${courseDef.modality} ${courseDef.type === 'T' ? 'Teórico' : courseDef.type === 'P' ? 'Práctico' : 'Laboratorio'}` : 'Modalidad Virtual Teórico'} · FIM UNI
+              {courseDef?.professor && ` · ${courseDef.professor}`}
+            </p>
+          </div>
+        </div>
+        <div className="detail-actions">
+          <button
+            className="apple-primary-mini-btn"
+            onClick={() => alert(`Conectando a sala virtual de ${courseCode}...`)}
+          >
+            Entrar a sala
+          </button>
+          <button className="apple-close-btn" onClick={() => setSelectedCourse(null)} aria-label="Cerrar">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  function renderAgendaList() {
+    if (agendaItems.length === 0) {
+      return (
+        <div className="agenda-empty">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+          <p>No hay clases programadas para esta semana</p>
+        </div>
+      );
+    }
+
+    // Agrupar por día
+    const grouped = agendaItems.reduce((acc, item) => {
+      if (!acc[item.day]) acc[item.day] = [];
+      acc[item.day].push(item);
+      return acc;
+    }, {} as Record<string, typeof agendaItems>);
+
+    return (
+      <div className="agenda-list">
+        {DAYS.map(day => {
+          const items = grouped[day];
+          if (!items || items.length === 0) return null;
+
+          return (
+            <div key={day} className="agenda-day-group">
+              <div className="agenda-day-header">
+                <span className="agenda-day-name">{day}</span>
+                <span className="agenda-day-count">{items.length} clase{items.length > 1 ? 's' : ''}</span>
+              </div>
+              <div className="agenda-items">
+                {items.map((item, idx) => (
+                  <div
+                    key={`${day}-${idx}`}
+                    className={`agenda-item ${item.isCurrent ? 'current' : ''} ${item.isToday ? 'today' : ''}`}
+                  >
+                    <div className="agenda-time">
+                      <time>{item.time}</time>
+                      {item.isCurrent && <span className="live-indicator" aria-label="En curso ahora">EN VIVO</span>}
+                    </div>
+                    <div className="agenda-course" style={{ borderLeftColor: item.course.color }}>
+                      <span className="course-code">{item.course.code}</span>
+                      <span className="course-name">{item.course.name}</span>
+                      <span className="course-meta">
+                        {item.course.modality} · {item.course.type === 'T' ? 'Teórico' : item.course.type === 'P' ? 'Práctico' : 'Lab'}
+                        {item.course.professor && ` · ${item.course.professor}`}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function renderStyles() {
+    return (
       <style>{`
         .apple-schedule-container {
           display: flex;
@@ -224,6 +463,12 @@ export default function ScheduleTable() {
           animation: appleFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
+        @keyframes appleFadeIn {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header Actions */
         .schedule-headline-block {
           display: flex;
           justify-content: space-between;
@@ -232,6 +477,13 @@ export default function ScheduleTable() {
           border-bottom: 1px solid rgba(255, 255, 255, 0.1);
           flex-wrap: wrap;
           gap: 16px;
+        }
+
+        .apple-header-actions {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
         }
 
         .apple-category {
@@ -255,6 +507,170 @@ export default function ScheduleTable() {
           color: #86868b;
         }
 
+        /* Week Navigator */
+        .week-navigator {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background: rgba(22, 22, 23, 0.85);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 980px;
+          padding: 6px 10px;
+        }
+
+        .nav-btn {
+          background: none;
+          border: none;
+          color: #86868b;
+          cursor: pointer;
+          padding: 6px 8px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+          color: #f5f5f7;
+          background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn:disabled {
+          opacity: 0.3;
+          cursor: not-allowed;
+        }
+
+        .week-label {
+          font-size: 13px;
+          font-weight: 500;
+          color: #f5f5f7;
+          white-space: nowrap;
+          min-width: 180px;
+          text-align: center;
+        }
+
+        .today-btn {
+          background: rgba(0, 113, 227, 0.15);
+          border: 1px solid rgba(0, 113, 227, 0.3);
+          color: #2997ff;
+          font-size: 12px;
+          font-weight: 500;
+          padding: 6px 14px;
+          border-radius: 980px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.2s;
+        }
+
+        .today-btn:hover {
+          background: rgba(0, 113, 227, 0.25);
+          transform: scale(1.02);
+        }
+
+        /* View Selector */
+        .view-selector {
+          display: flex;
+          background: rgba(22, 22, 23, 0.85);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 980px;
+          padding: 4px;
+        }
+
+        .view-btn {
+          background: none;
+          border: none;
+          color: #86868b;
+          cursor: pointer;
+          padding: 6px 10px;
+          border-radius: 980px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.2s;
+        }
+
+        .view-btn:hover {
+          color: #f5f5f7;
+        }
+
+        .view-btn.active {
+          background: #0071e3;
+          color: #fff;
+        }
+
+        /* Export Menu */
+        .export-menu {
+          position: relative;
+        }
+
+        .export-btn {
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          color: #86868b;
+          cursor: pointer;
+          padding: 6px 10px;
+          border-radius: 980px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.2s;
+        }
+
+        .export-btn:hover {
+          color: #f5f5f7;
+          background: rgba(255, 255, 255, 0.12);
+          border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .export-dropdown {
+          position: absolute;
+          top: calc(100% + 8px);
+          right: 0;
+          background: rgba(22, 22, 23, 0.95);
+          backdrop-filter: blur(30px);
+          -webkit-backdrop-filter: blur(30px);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 12px;
+          padding: 6px;
+          min-width: 260px;
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+          z-index: 100;
+          animation: dropdownIn 0.15s ease;
+        }
+
+        @keyframes dropdownIn {
+          from { opacity: 0; transform: translateY(-4px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .export-item {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 12px;
+          background: none;
+          border: none;
+          color: #f5f5f7;
+          font-size: 13px;
+          text-align: left;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: background 0.15s;
+        }
+
+        .export-item:hover {
+          background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Badges Row */
         .apple-badges-row {
           display: flex;
           gap: 8px;
@@ -311,6 +727,7 @@ export default function ScheduleTable() {
           display: flex;
           align-items: center;
           gap: 12px;
+          flex-wrap: wrap;
         }
 
         .filter-label {
@@ -322,6 +739,7 @@ export default function ScheduleTable() {
         .filter-pills {
           display: flex;
           gap: 8px;
+          flex-wrap: wrap;
         }
 
         .filter-btn {
@@ -359,6 +777,12 @@ export default function ScheduleTable() {
           justify-content: space-between;
           align-items: center;
           box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+          animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideDown {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
         .detail-left {
@@ -368,12 +792,10 @@ export default function ScheduleTable() {
         }
 
         .detail-pill {
-          background: rgba(255, 255, 255, 0.08);
           padding: 6px 12px;
           border-radius: 980px;
           font-size: 13px;
           font-weight: 600;
-          border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .detail-title {
@@ -427,7 +849,7 @@ export default function ScheduleTable() {
           color: #fff;
         }
 
-        /* Table */
+        /* Table - Vista Semana */
         .table-wrapper-apple {
           background: rgba(22, 22, 23, 0.65);
           backdrop-filter: blur(30px) saturate(180%);
@@ -543,7 +965,330 @@ export default function ScheduleTable() {
           overflow: hidden;
           text-overflow: ellipsis;
         }
+
+        /* ===== VISTA AGENDA ===== */
+        .agenda-view {
+          background: rgba(22, 22, 23, 0.65);
+          backdrop-filter: blur(30px) saturate(180%);
+          -webkit-backdrop-filter: blur(30px) saturate(180%);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 20px;
+          padding: 24px;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .agenda-empty {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 60px 20px;
+          text-align: center;
+          color: #86868b;
+        }
+
+        .agenda-empty svg {
+          margin-bottom: 16px;
+          opacity: 0.5;
+        }
+
+        .agenda-empty p {
+          font-size: 15px;
+        }
+
+        .agenda-list {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .agenda-day-group {
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          padding-bottom: 20px;
+        }
+
+        .agenda-day-group:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        .agenda-day-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .agenda-day-name {
+          font-size: 14px;
+          font-weight: 600;
+          color: #f5f5f7;
+          text-transform: capitalize;
+        }
+
+        .agenda-day-count {
+          font-size: 12px;
+          color: #86868b;
+          background: rgba(255, 255, 255, 0.06);
+          padding: 2px 8px;
+          border-radius: 980px;
+        }
+
+        .agenda-items {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .agenda-item {
+          display: flex;
+          gap: 16px;
+          padding: 14px 16px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(255, 255, 255, 0.06);
+          border-radius: 14px;
+          transition: all 0.2s;
+        }
+
+        .agenda-item:hover {
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .agenda-item.today {
+          border-color: rgba(0, 113, 227, 0.3);
+          background: rgba(0, 113, 227, 0.04);
+        }
+
+        .agenda-item.current {
+          border-color: #30d158;
+          background: rgba(48, 209, 88, 0.06);
+          box-shadow: 0 0 20px rgba(48, 209, 88, 0.15);
+        }
+
+        .agenda-time {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          min-width: 100px;
+        }
+
+        .agenda-time time {
+          font-size: 13px;
+          font-weight: 500;
+          color: #f5f5f7;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .live-indicator {
+          font-size: 9px;
+          font-weight: 600;
+          color: #30d158;
+          background: rgba(48, 209, 88, 0.15);
+          padding: 1px 6px;
+          border-radius: 980px;
+          animation: pulse 1.5s infinite;
+        }
+
+        .agenda-course {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding-left: 12px;
+          border-left: 3px solid transparent;
+        }
+
+        .course-code {
+          font-size: 12px;
+          font-weight: 600;
+          color: #2997ff;
+        }
+
+        .course-name {
+          font-size: 14px;
+          font-weight: 500;
+          color: #f5f5f7;
+        }
+
+        .course-meta {
+          font-size: 11px;
+          color: #86868b;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+          .schedule-main-title { font-size: 28px; }
+          .week-label { min-width: 140px; font-size: 12px; }
+        }
+
+        @media (max-width: 768px) {
+          .apple-schedule-container { gap: 16px; }
+
+          .schedule-headline-block {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            padding-bottom: 16px;
+          }
+
+          .apple-header-actions {
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .week-navigator {
+            order: -1;
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .week-label { min-width: auto; flex: 1; }
+
+          .view-selector, .export-menu { flex-shrink: 0; }
+
+          .apple-badges-row {
+            width: 100%;
+            justify-content: flex-start;
+          }
+
+          /* Tabla responsive - convertir a cards */
+          .table-wrapper-apple {
+            border-radius: 16px;
+          }
+
+          .apple-schedule-table thead {
+            display: none;
+          }
+
+          .apple-schedule-table tbody {
+            display: block;
+          }
+
+          .apple-schedule-table tr {
+            display: block;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            padding: 12px 16px;
+          }
+
+          .tr-current-hour {
+            border-color: rgba(0, 113, 227, 0.3);
+            background: rgba(0, 113, 227, 0.04);
+          }
+
+          .apple-schedule-table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            height: auto;
+          }
+
+          .apple-schedule-table td:last-child {
+            border-bottom: none;
+          }
+
+          .td-hour {
+            background: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: #a1a1a6;
+            padding-right: 12px;
+          }
+
+          .td-hour-current {
+            color: #2997ff;
+            background: none;
+          }
+
+          .td-cell {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+          }
+
+          .td-empty {
+            display: none;
+          }
+
+          .td-today-col {
+            background: none;
+          }
+
+          .apple-course-chip {
+            width: 100%;
+            justify-content: flex-start;
+            padding: 10px 12px;
+          }
+
+          .chip-text {
+            font-size: 12px;
+          }
+
+          /* Filtro pills scroll horizontal */
+          .filter-pills {
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+          }
+
+          .filter-pills::-webkit-scrollbar {
+            height: 4px;
+          }
+
+          /* Agenda mobile */
+          .agenda-view {
+            padding: 16px;
+            border-radius: 16px;
+          }
+
+          .agenda-item {
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+          }
+
+          .agenda-time {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            min-width: auto;
+          }
+
+          .agenda-course {
+            padding-left: 0;
+            border-left: none;
+            border-top: 2px solid;
+            padding-top: 8px;
+          }
+
+          .course-meta { display: none; }
+
+          .export-dropdown {
+            right: -20px;
+            min-width: 240px;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .schedule-main-title { font-size: 24px; }
+          .filter-btn { padding: 4px 10px; font-size: 11px; }
+          .apple-status-pill { padding: 4px 10px; font-size: 11px; }
+          .detail-actions { flex-direction: column; width: 100%; }
+          .apple-primary-mini-btn, .apple-close-btn { width: 100%; }
+          .week-navigator { padding: 4px 8px; }
+          .nav-btn { padding: 4px 6px; }
+        }
       `}</style>
-    </div>
-  );
+    );
+  }
 }
