@@ -227,9 +227,10 @@ export default function ScheduleTable() {
               const hour = row[0];
               const isCurrentHour = hour === currentHourStr && weekOffset === 0;
               const days = row.slice(1);
+              const hasCourses = days.some(Boolean);
 
               return (
-                <tr key={rIdx} className={isCurrentHour ? 'tr-current-hour' : ''}>
+                <tr key={rIdx} className={`${isCurrentHour ? 'tr-current-hour' : ''} ${!hasCourses ? 'tr-empty-row' : ''}`}>
                   <td className={`td-hour ${isCurrentHour ? 'td-hour-current' : ''}`}>
                     {hour}
                   </td>
@@ -245,7 +246,7 @@ export default function ScheduleTable() {
                     const style = getCourseStyle(cell);
 
                     return (
-                      <td key={cIdx} className={`td-cell ${isTodayCell ? 'td-today-col' : ''}`}>
+                      <td key={cIdx} data-day={DAYS[cIdx]} className={`td-cell ${isTodayCell ? 'td-today-col' : ''}`}>
                         <div
                           className={`apple-course-chip ${isDimmed ? 'dimmed' : ''}`}
                           style={{
@@ -435,7 +436,7 @@ export default function ScheduleTable() {
                       <time>{item.time}</time>
                       {item.isCurrent && <span className="live-indicator" aria-label="En curso ahora">EN VIVO</span>}
                     </div>
-                    <div className="agenda-course" style={{ borderLeftColor: item.course.color }}>
+                    <div className="agenda-course" style={{ borderColor: item.course.color }}>
                       <span className="course-code">{item.course.code}</span>
                       <span className="course-name">{item.course.name}</span>
                       <span className="course-meta">
@@ -1209,10 +1210,32 @@ export default function ScheduleTable() {
             background: none;
           }
 
+          .tr-empty-row {
+            display: none !important;
+          }
+
           .td-cell {
             flex: 1;
             display: flex;
-            justify-content: flex-end;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+          }
+
+          .td-cell::before {
+            content: attr(data-day);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #86868b;
+            min-width: 74px;
+            flex-shrink: 0;
+          }
+
+          .course-detail-callout {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            padding: 14px 16px;
           }
 
           .td-empty {
@@ -1274,8 +1297,10 @@ export default function ScheduleTable() {
           .course-meta { display: none; }
 
           .export-dropdown {
-            right: -20px;
-            min-width: 240px;
+            left: 0;
+            right: auto;
+            min-width: 220px;
+            max-width: calc(100vw - 48px);
           }
         }
 

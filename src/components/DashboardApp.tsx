@@ -17,6 +17,9 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      if (window.innerWidth <= 768) {
+        setSidebarOpen(false);
+      }
       const stored = localStorage.getItem('uni_session');
       if (stored) {
         try {
@@ -33,6 +36,13 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
       }
     }
   }, [initialRole]);
+
+  const navigateTo = (section: 'home' | 'horario') => {
+    setCurrentSection(section);
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setSidebarOpen(false);
+    }
+  };
 
   const handleLogout = () => {
     if (typeof window !== 'undefined') {
@@ -73,13 +83,14 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
       </header>
 
       <div className="dashboard-body">
+        {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />}
         {/* Apple macOS style translucent sidebar */}
         <aside className={`apple-sidebar ${sidebarOpen ? 'open' : 'collapsed'}`}>
           <div className="sidebar-section-title">PORTAL ACADÉMICO</div>
           <nav className="sidebar-nav-list">
             <button
               className={`apple-nav-item ${currentSection === 'home' ? 'active' : ''}`}
-              onClick={() => setCurrentSection('home')}
+              onClick={() => navigateTo('home')}
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -90,7 +101,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
 
             <button
               className={`apple-nav-item ${currentSection === 'horario' ? 'active' : ''}`}
-              onClick={() => setCurrentSection('horario')}
+              onClick={() => navigateTo('horario')}
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -540,12 +551,35 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
           text-decoration: underline;
         }
 
+        .sidebar-backdrop {
+          display: none;
+        }
+
         @media (max-width: 768px) {
           .apple-main-stage {
             padding: 20px 16px;
           }
+          .apple-hero-card {
+            padding: 28px 20px;
+            margin-bottom: 20px;
+          }
           .hero-heading {
-            font-size: 28px;
+            font-size: 26px;
+          }
+          .hero-subheading {
+            font-size: 14px;
+            margin-bottom: 20px;
+          }
+          .apple-grid-cards {
+            grid-template-columns: 1fr;
+          }
+          .sidebar-backdrop {
+            display: block;
+            position: fixed;
+            inset: 48px 0 0 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 140;
           }
           .apple-sidebar {
             position: fixed;
@@ -553,6 +587,22 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
             bottom: 0;
             left: 0;
             z-index: 150;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .apple-menubar {
+            padding: 0 12px;
+          }
+          .menubar-badge,
+          .user-name-text {
+            display: none;
+          }
+          .user-profile-chip {
+            padding: 3px;
+          }
+          .menubar-right {
+            gap: 8px;
           }
         }
       `}</style>

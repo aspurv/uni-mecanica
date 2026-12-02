@@ -464,6 +464,25 @@ export default function LoginForm() {
         .footer-links span:hover {
           color: #a1a1a6;
         }
+
+        @media (max-width: 480px) {
+          .apple-global-nav {
+            padding: 0 16px;
+          }
+          .nav-tag {
+            display: none;
+          }
+          .login-card-container {
+            padding: 24px 16px;
+          }
+          .apple-card {
+            padding: 32px 22px 28px;
+            border-radius: 20px;
+          }
+          .hero-title {
+            font-size: 22px;
+          }
+        }
       `}</style>
     </div>
   );
