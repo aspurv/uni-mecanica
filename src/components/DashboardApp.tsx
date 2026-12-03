@@ -12,6 +12,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
   const [role, setRole] = useState<'usuario' | 'administrador'>(initialRole);
   const [userName, setUserName] = useState<string>('Obregón Ramos, Máximo');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [currentSection, setCurrentSection] = useState<'home' | 'horario'>(initialSection);
   const [weeklyHours, setWeeklyHours] = useState<number>(7);
 
@@ -38,6 +39,19 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
     }
   }, [initialRole]);
 
+  const toggleSidebar = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      setMobileOpen((prev) => !prev);
+    } else {
+      setSidebarOpen((prev) => !prev);
+    }
+  };
+
+  const navigateTo = (section: 'home' | 'horario') => {
+    setCurrentSection(section);
+    setMobileOpen(false);
+  };
+
   const handleLogout = () => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('uni_session');
@@ -52,8 +66,9 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
         <div className="menubar-left">
           <button 
             className="sidebar-toggle" 
-            onClick={() => setSidebarOpen(!sidebarOpen)}
+            onClick={toggleSidebar}
             title="Alternar barra lateral"
+            aria-label="Alternar barra lateral"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
@@ -77,14 +92,19 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
       </header>
 
       <div className="dashboard-body">
+        <div
+          className={`sidebar-backdrop ${mobileOpen ? 'visible' : ''}`}
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
         {/* Apple macOS style translucent sidebar */}
-        <aside className={`apple-sidebar ${sidebarOpen ? 'open' : 'collapsed'}`}>
+        <aside className={`apple-sidebar ${sidebarOpen ? 'open' : 'collapsed'} ${mobileOpen ? 'mobile-open' : ''}`}>
           <div className="sidebar-inner">
             <div className="sidebar-section-title">PORTAL ACADÉMICO</div>
             <nav className="sidebar-nav-list">
               <button
                 className={`apple-nav-item ${currentSection === 'home' ? 'active' : ''}`}
-                onClick={() => setCurrentSection('home')}
+                onClick={() => navigateTo('home')}
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -95,7 +115,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
 
               <button
                 className={`apple-nav-item ${currentSection === 'horario' ? 'active' : ''}`}
-                onClick={() => setCurrentSection('horario')}
+                onClick={() => navigateTo('horario')}
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -584,10 +604,49 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
           text-decoration: underline;
         }
 
+        .sidebar-backdrop {
+          display: none;
+        }
+
         @media (max-width: 768px) {
-          .sidebar-toggle,
+          .sidebar-backdrop {
+            display: block;
+            position: fixed;
+            inset: 48px 0 0 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 140;
+          }
+          .sidebar-backdrop.visible {
+            opacity: 1;
+            pointer-events: auto;
+          }
           .apple-sidebar {
-            display: none !important;
+            position: fixed;
+            top: 48px;
+            bottom: 0;
+            left: 0;
+            width: 250px !important;
+            background: rgba(18, 18, 19, 0.92);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            transform: translateX(-100%);
+            pointer-events: none;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+            z-index: 150;
+          }
+          .apple-sidebar .sidebar-inner {
+            opacity: 1 !important;
+            transform: none !important;
+          }
+          .apple-sidebar.mobile-open {
+            transform: translateX(0);
+            pointer-events: auto;
+            box-shadow: 16px 0 40px rgba(0, 0, 0, 0.6);
           }
           .mobile-section-tabs {
             display: flex;
