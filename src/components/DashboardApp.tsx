@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ScheduleTable from './ScheduleTable';
+import { getStoredSchedule } from '../types/schedule';
+import { downloadICS } from '../utils/calendarExport';
 
 interface DashboardProps {
   initialRole?: 'usuario' | 'administrador';
@@ -11,12 +13,14 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
   const [userName, setUserName] = useState<string>('Obregón Ramos, Máximo');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [currentSection, setCurrentSection] = useState<'home' | 'horario'>(initialSection);
+  const [weeklyHours, setWeeklyHours] = useState<number>(7);
 
   const rawBase = import.meta.env.BASE_URL || '/';
   const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      setWeeklyHours(getStoredSchedule().slots.filter((s) => s.course).length);
       const stored = localStorage.getItem('uni_session');
       if (stored) {
         try {
@@ -158,8 +162,8 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
                     </svg>
                   </div>
                   <h3>Carga Lectiva</h3>
-                  <p>16 horas lectivas registradas y confirmadas para el ciclo actual.</p>
-                  <span className="card-link" onClick={() => setCurrentSection('horario')}>Revisar distribución ›</span>
+                  <p>{weeklyHours} horas lectivas registradas y confirmadas para el ciclo actual.</p>
+                  <button type="button" className="card-link" onClick={() => setCurrentSection('horario')}>Revisar distribución ›</button>
                 </div>
 
                 <div className="apple-feature-card">
@@ -171,7 +175,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
                   </div>
                   <h3>Asignaturas FIM</h3>
                   <p>Acceso a cursos MC510, MC520 y MC500 con registros virtuales integrados.</p>
-                  <span className="card-link">Ver catálogo ›</span>
+                  <button type="button" className="card-link" onClick={() => setCurrentSection('horario')}>Ver catálogo ›</button>
                 </div>
 
                 <div className="apple-feature-card">
@@ -183,7 +187,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
                   </div>
                   <h3>Estado Académico</h3>
                   <p>Planificación validada por el comité de departamento de Ingeniería Mecánica.</p>
-                  <span className="card-link">Descargar reporte oficial ›</span>
+                  <button type="button" className="card-link" onClick={() => downloadICS(getStoredSchedule(), 0)}>Descargar calendario (.ics) ›</button>
                 </div>
               </div>
             </div>
@@ -562,6 +566,11 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
         }
 
         .card-link {
+          background: none;
+          border: none;
+          padding: 0;
+          text-align: left;
+          font-family: inherit;
           font-size: 13px;
           color: #2997ff;
           font-weight: 500;

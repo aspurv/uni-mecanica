@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   type ScheduleData,
+  type Course,
   TIME_SLOTS,
   DAYS,
   DEFAULT_COURSES,
   formatCourseString,
-  getDefaultScheduleData,
+  getStoredSchedule,
   getWeekInfo,
   STORAGE_KEY,
   WEEK_OFFSET_KEY,
@@ -22,23 +23,9 @@ interface CourseStyle {
   dot: string;
 }
 
-const DEFAULT_SCHEDULE = getDefaultScheduleData();
-
 export default function ScheduleTable() {
   // Estado principal
-  const [scheduleData, setScheduleData] = useState<ScheduleData>(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {
-          return DEFAULT_SCHEDULE;
-        }
-      }
-    }
-    return DEFAULT_SCHEDULE;
-  });
+  const [scheduleData, setScheduleData] = useState<ScheduleData>(() => getStoredSchedule());
 
   const [weekOffset, setWeekOffset] = useState<number>(() => {
     if (typeof window !== 'undefined') {
@@ -61,6 +48,8 @@ export default function ScheduleTable() {
   const [currentHourStr, setCurrentHourStr] = useState<string>('');
   const [activeCourseNow, setActiveCourseNow] = useState<string | null>(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [copiedCourse, setCopiedCourse] = useState<string | null>(null);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
 
   // Week info derivado
   const weekInfo = useMemo(() => getWeekInfo(weekOffset), [weekOffset]);
@@ -107,6 +96,25 @@ export default function ScheduleTable() {
     return () => clearInterval(interval);
   }, [weekOffset, scheduleData.slots]);
 
+  // Cerrar menú de exportación al hacer clic fuera o pulsar Escape
+  useEffect(() => {
+    if (!showExportMenu) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setShowExportMenu(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowExportMenu(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [showExportMenu]);
+
   // Navegación de semana
   const goToWeek = useCallback((offset: number) => {
     setWeekOffset(offset);
@@ -139,7 +147,7 @@ export default function ScheduleTable() {
     };
   }, []);
 
-  // Cursos disponibles para filtro
+  // Cursos disponibles para filtro y horas totales
   const availableCourses = useMemo(() => {
     const codes = new Set<string>();
     scheduleData.slots.forEach(slot => {
@@ -147,6 +155,29 @@ export default function ScheduleTable() {
     });
     return ['Todos', ...Array.from(codes).sort()];
   }, [scheduleData.slots]);
+
+  const totalHours = useMemo(
+    () => scheduleData.slots.filter(s => s.course).length,
+    [scheduleData.slots]
+  );
+
+  const handleCourseAction = (courseCode: string, courseDef?: Course) => {
+    if (courseDef?.meetingUrl) {
+      window.open(courseDef.meetingUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const info = [
+      `${courseCode}${courseDef ? ` - ${courseDef.name}` : ''}`,
+      courseDef?.professor,
+      courseDef?.room || 'Virtual FIM UNI',
+    ].filter(Boolean).join(' · ');
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(info).catch(() => {});
+    }
+    setCopiedCourse(courseCode);
+    setTimeout(() => setCopiedCourse((prev) => (prev === courseCode ? null : prev)), 2000);
+  };
 
   // Datos organizados por slot de tiempo para vista semana
   const weekTableData = useMemo(() => {
@@ -310,7 +341,7 @@ export default function ScheduleTable() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="9" y1="18" x2="9" y2="6" /><line x1="15" y1="18" x2="15" y2="6" /><line x1="21" y1="18" x2="21" y2="6" /><line x1="3" y1="18" x2="3" y2="6" /></svg>
             </button>
           </div>
-          <div className="export-menu">
+          <div className="export-menu" ref={exportMenuRef}>
             <button className="export-btn" onClick={() => setShowExportMenu(!showExportMenu)} aria-label="Exportar horario">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
             </button>
@@ -336,7 +367,7 @@ export default function ScheduleTable() {
               <span className="apple-status-pill neutral">Sin clase en este momento</span>
             )}
             <span className="apple-status-pill green">● Definitivo</span>
-            <span className="apple-status-pill neutral">16 hrs / sem</span>
+            <span className="apple-status-pill neutral">{totalHours} hrs / sem</span>
           </div>
         </div>
       </div>
@@ -385,9 +416,13 @@ export default function ScheduleTable() {
         <div className="detail-actions">
           <button
             className="apple-primary-mini-btn"
-            onClick={() => alert(`Conectando a sala virtual de ${courseCode}...`)}
+            onClick={() => handleCourseAction(courseCode, courseDef)}
           >
-            Entrar a sala
+            {courseDef?.meetingUrl
+              ? 'Entrar a sala'
+              : copiedCourse === courseCode
+                ? 'Datos copiados'
+                : 'Copiar datos de clase'}
           </button>
           <button className="apple-close-btn" onClick={() => setSelectedCourse(null)} aria-label="Cerrar">
             Cerrar
@@ -431,6 +466,8 @@ export default function ScheduleTable() {
                   <div
                     key={`${day}-${idx}`}
                     className={`agenda-item ${item.isCurrent ? 'current' : ''} ${item.isToday ? 'today' : ''}`}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setSelectedCourse(formatCourseString(item.course))}
                   >
                     <div className="agenda-time">
                       <time>{item.time}</time>

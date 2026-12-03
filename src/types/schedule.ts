@@ -6,6 +6,7 @@ export interface Course {
   section: string;
   professor?: string;
   room?: string;
+  meetingUrl?: string;
   color: string;
 }
 
@@ -173,3 +174,17 @@ export function getDefaultScheduleData(): ScheduleData {
 export const STORAGE_KEY = 'uni_horario_data';
 export const WEEK_OFFSET_KEY = 'uni_horario_week_offset';
 export const FILTER_KEY = 'uni_horario_filter';
+
+export function getStoredSchedule(): ScheduleData {
+  if (typeof window !== 'undefined') {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch {
+        // Fallback al horario por defecto si el JSON guardado está corrupto
+      }
+    }
+  }
+  return getDefaultScheduleData();
+}
