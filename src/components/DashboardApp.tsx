@@ -164,7 +164,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
                 
                 <div className="hero-action-row">
                   <button 
-className="apple-primary-pill"
+                    className="apple-primary-pill"
                     onClick={() => setCurrentSection('horario')}
                   >
                     Ver mi horario de clases →
@@ -213,7 +213,7 @@ className="apple-primary-pill"
             </div>
           ) : (
             <div className="apple-schedule-view">
-              <ScheduleTable />
+              <ScheduleTable role={role} />
             </div>
           )}
         </main>

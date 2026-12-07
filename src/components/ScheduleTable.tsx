@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   type ScheduleData,
-  type Course,
   TIME_SLOTS,
   DAYS,
   DEFAULT_COURSES,
   formatCourseString,
   getStoredSchedule,
+  getStoredMeetingLinks,
+  isValidHttpUrl,
   getWeekInfo,
   STORAGE_KEY,
   WEEK_OFFSET_KEY,
   FILTER_KEY,
+  MEETING_LINKS_KEY,
 } from '../types/schedule';
 import { downloadICS, generateGoogleCalendarUrl } from '../utils/calendarExport';
 
@@ -23,7 +25,11 @@ interface CourseStyle {
   dot: string;
 }
 
-export default function ScheduleTable() {
+interface ScheduleTableProps {
+  role?: 'usuario' | 'administrador';
+}
+
+export default function ScheduleTable({ role = 'usuario' }: ScheduleTableProps) {
   // Estado principal
   const [scheduleData, setScheduleData] = useState<ScheduleData>(() => getStoredSchedule());
 
@@ -48,8 +54,11 @@ export default function ScheduleTable() {
   const [currentHourStr, setCurrentHourStr] = useState<string>('');
   const [activeCourseNow, setActiveCourseNow] = useState<string | null>(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
-  const [copiedCourse, setCopiedCourse] = useState<string | null>(null);
+  const [meetingLinks, setMeetingLinks] = useState<Record<string, string>>(() => getStoredMeetingLinks());
+  const [linkInput, setLinkInput] = useState('');
+  const [linkError, setLinkError] = useState('');
   const exportMenuRef = useRef<HTMLDivElement>(null);
+  const canEditLinks = role === 'usuario' || role === 'administrador';
 
   // Week info derivado
   const weekInfo = useMemo(() => getWeekInfo(weekOffset), [weekOffset]);
@@ -66,6 +75,21 @@ export default function ScheduleTable() {
   useEffect(() => {
     localStorage.setItem(FILTER_KEY, filterCourse);
   }, [filterCourse]);
+
+  useEffect(() => {
+    localStorage.setItem(MEETING_LINKS_KEY, JSON.stringify(meetingLinks));
+  }, [meetingLinks]);
+
+  useEffect(() => {
+    if (!selectedCourse) {
+      setLinkInput('');
+      setLinkError('');
+      return;
+    }
+    const code = selectedCourse.split(' ')[0];
+    setLinkInput(meetingLinks[code] || '');
+    setLinkError('');
+  }, [selectedCourse, meetingLinks]);
 
   // Detectar hora actual y día
   useEffect(() => {
@@ -161,22 +185,23 @@ export default function ScheduleTable() {
     [scheduleData.slots]
   );
 
-  const handleCourseAction = (courseCode: string, courseDef?: Course) => {
-    if (courseDef?.meetingUrl) {
-      window.open(courseDef.meetingUrl, '_blank', 'noopener,noreferrer');
+  const handleSaveMeetingLink = (courseCode: string) => {
+    const trimmed = linkInput.trim();
+    if (!trimmed) {
+      setMeetingLinks((prev) => {
+        const next = { ...prev };
+        delete next[courseCode];
+        return next;
+      });
+      setLinkError('');
       return;
     }
-    const info = [
-      `${courseCode}${courseDef ? ` - ${courseDef.name}` : ''}`,
-      courseDef?.professor,
-      courseDef?.room || 'Virtual FIM UNI',
-    ].filter(Boolean).join(' · ');
-
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(info).catch(() => {});
+    if (!isValidHttpUrl(trimmed)) {
+      setLinkError('Ingresa una URL válida que empiece con https:// o http://');
+      return;
     }
-    setCopiedCourse(courseCode);
-    setTimeout(() => setCopiedCourse((prev) => (prev === courseCode ? null : prev)), 2000);
+    setMeetingLinks((prev) => ({ ...prev, [courseCode]: trimmed }));
+    setLinkError('');
   };
 
   // Datos organizados por slot de tiempo para vista semana
@@ -398,36 +423,73 @@ export default function ScheduleTable() {
     const courseCode = selectedCourse.split(' ')[0];
     const courseDef = DEFAULT_COURSES.find(c => c.code === courseCode);
     const style = courseDef ? getCourseStyleFromCourse(courseDef) : getCourseStyle(selectedCourse);
+    const savedLink = meetingLinks[courseCode] || courseDef?.meetingUrl;
 
     return (
       <div className="course-detail-callout">
-        <div className="detail-left">
-          <span className="detail-pill" style={{ color: style.text, borderColor: style.border, background: style.bg }}>
-            {courseCode}
-          </span>
-          <div>
-            <h4 className="detail-title">{selectedCourse}</h4>
-            <p className="detail-meta">
-              {courseDef ? `${courseDef.modality} ${courseDef.type === 'T' ? 'Teórico' : courseDef.type === 'P' ? 'Práctico' : 'Laboratorio'}` : 'Modalidad Virtual Teórico'} · FIM UNI
-              {courseDef?.professor && ` · ${courseDef.professor}`}
-            </p>
+        <div className="detail-main-row">
+          <div className="detail-left">
+            <span className="detail-pill" style={{ color: style.text, borderColor: style.border, background: style.bg }}>
+              {courseCode}
+            </span>
+            <div>
+              <h4 className="detail-title">{selectedCourse}</h4>
+              <p className="detail-meta">
+                {courseDef ? `${courseDef.modality} ${courseDef.type === 'T' ? 'Teórico' : courseDef.type === 'P' ? 'Práctico' : 'Laboratorio'}` : 'Modalidad Virtual Teórico'} · FIM UNI
+                {courseDef?.professor && ` · ${courseDef.professor}`}
+              </p>
+            </div>
+          </div>
+          <div className="detail-actions">
+            {savedLink && isValidHttpUrl(savedLink) ? (
+              <a
+                href={savedLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="apple-primary-mini-btn"
+              >
+                Ir a la reunión
+              </a>
+            ) : (
+              <span className="no-link-hint">Sin enlace de reunión</span>
+            )}
+            <a
+              href={generateGoogleCalendarUrl(scheduleData, weekOffset, courseCode, savedLink)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="apple-secondary-mini-btn"
+            >
+              Agregar a Google Calendar
+            </a>
+            <button className="apple-close-btn" onClick={() => setSelectedCourse(null)} aria-label="Cerrar">
+              Cerrar
+            </button>
           </div>
         </div>
-        <div className="detail-actions">
-          <button
-            className="apple-primary-mini-btn"
-            onClick={() => handleCourseAction(courseCode, courseDef)}
-          >
-            {courseDef?.meetingUrl
-              ? 'Entrar a sala'
-              : copiedCourse === courseCode
-                ? 'Datos copiados'
-                : 'Copiar datos de clase'}
-          </button>
-          <button className="apple-close-btn" onClick={() => setSelectedCourse(null)} aria-label="Cerrar">
-            Cerrar
-          </button>
-        </div>
+
+        {canEditLinks && (
+          <div className="meeting-link-editor">
+            <input
+              type="url"
+              className="meeting-link-input"
+              value={linkInput}
+              onChange={(e) => {
+                setLinkInput(e.target.value);
+                if (linkError) setLinkError('');
+              }}
+              placeholder="Pegar enlace de reunión (Zoom, Meet, Teams)..."
+              aria-label="Enlace de reunión"
+            />
+            <button
+              type="button"
+              className="apple-secondary-mini-btn"
+              onClick={() => handleSaveMeetingLink(courseCode)}
+            >
+              {linkInput.trim() ? 'Guardar enlace' : 'Quitar enlace'}
+            </button>
+            {linkError && <span className="link-error-text">{linkError}</span>}
+          </div>
+        )}
       </div>
     );
   }
@@ -811,10 +873,82 @@ export default function ScheduleTable() {
           border-radius: 18px;
           padding: 16px 22px;
           display: flex;
-          justify-content: space-between;
-          align-items: center;
+          flex-direction: column;
+          gap: 14px;
           box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
           animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .detail-main-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 14px;
+          flex-wrap: wrap;
+        }
+
+        .apple-primary-mini-btn,
+        .apple-secondary-mini-btn {
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 980px;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .apple-secondary-mini-btn {
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          color: #f5f5f7;
+          padding: 7px 14px;
+        }
+
+        .apple-secondary-mini-btn:hover {
+          background: rgba(255, 255, 255, 0.15);
+        }
+
+        .no-link-hint {
+          font-size: 12px;
+          color: #86868b;
+          padding: 0 4px;
+        }
+
+        .meeting-link-editor {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding-top: 12px;
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          flex-wrap: wrap;
+        }
+
+        .meeting-link-input {
+          flex: 1;
+          min-width: 220px;
+          height: 36px;
+          background: rgba(0, 0, 0, 0.45);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 980px;
+          padding: 0 14px;
+          color: #f5f5f7;
+          font-size: 12.5px;
+          font-family: inherit;
+        }
+
+        .meeting-link-input:focus {
+          border-color: #0071e3;
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.25);
+        }
+
+        .link-error-text {
+          width: 100%;
+          font-size: 11.5px;
+          color: #ff453a;
         }
 
         @keyframes slideDown {

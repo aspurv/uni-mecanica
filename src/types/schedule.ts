@@ -174,6 +174,30 @@ export function getDefaultScheduleData(): ScheduleData {
 export const STORAGE_KEY = 'uni_horario_data';
 export const WEEK_OFFSET_KEY = 'uni_horario_week_offset';
 export const FILTER_KEY = 'uni_horario_filter';
+export const MEETING_LINKS_KEY = 'uni_meeting_links';
+
+export function getStoredMeetingLinks(): Record<string, string> {
+  if (typeof window !== 'undefined') {
+    const stored = localStorage.getItem(MEETING_LINKS_KEY);
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch {
+        // Ignorar JSON inválido
+      }
+    }
+  }
+  return {};
+}
+
+export function isValidHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 export function getStoredSchedule(): ScheduleData {
   if (typeof window !== 'undefined') {

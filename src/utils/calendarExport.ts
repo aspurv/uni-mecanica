@@ -82,8 +82,15 @@ export function downloadICS(schedule: ScheduleData, weekOffset: number = 0, file
   URL.revokeObjectURL(url);
 }
 
-export function generateGoogleCalendarUrl(schedule: ScheduleData, weekOffset: number = 0): string {
-  const slot = schedule.slots.find((s) => s.course !== null);
+export function generateGoogleCalendarUrl(
+  schedule: ScheduleData,
+  weekOffset: number = 0,
+  courseCode?: string,
+  meetingUrl?: string
+): string {
+  const slot = courseCode
+    ? schedule.slots.find((s) => s.course?.code === courseCode)
+    : schedule.slots.find((s) => s.course !== null);
   if (!slot?.course) return 'https://calendar.google.com/calendar/render';
 
   const week = getWeekInfo(weekOffset);
@@ -104,6 +111,7 @@ export function generateGoogleCalendarUrl(schedule: ScheduleData, weekOffset: nu
     `Modalidad: ${course.modality}`,
     `Tipo: ${course.type === 'T' ? 'Teórico' : course.type === 'P' ? 'Práctico' : 'Laboratorio'}`,
     course.professor ? `Docente: ${course.professor}` : '',
+    meetingUrl ? `Enlace de reunión: ${meetingUrl}` : '',
     'Facultad de Ingeniería Mecánica - UNI',
   ].filter(Boolean).join('\n');
 
@@ -112,7 +120,7 @@ export function generateGoogleCalendarUrl(schedule: ScheduleData, weekOffset: nu
     text: `${course.code} - ${course.name}`,
     dates: `${formatICSDate(dtStart)}/${formatICSDate(dtEnd)}`,
     details,
-    location: course.modality === 'VIRTUAL' ? 'Virtual - UNI FIM' : (course.room || 'FIM UNI'),
+    location: meetingUrl || (course.modality === 'VIRTUAL' ? 'Virtual - UNI FIM' : (course.room || 'FIM UNI')),
   });
 
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
