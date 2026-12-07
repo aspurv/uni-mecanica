@@ -387,14 +387,13 @@ export default function LoginForm() {
           font-weight: 500;
           letter-spacing: -0.015em;
           cursor: pointer;
-          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
           margin-top: 4px;
         }
 
         .apple-button-primary:hover:not(:disabled) {
           background: #0077ed;
-          transform: scale(1.01);
-          box-shadow: 0 4px 16px rgba(0, 113, 227, 0.4);
+          box-shadow: 0 4px 16px rgba(0, 113, 227, 0.36);
         }
 
         .apple-button-primary:disabled {
@@ -431,7 +430,7 @@ export default function LoginForm() {
           font-size: 12px;
           font-weight: 500;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .apple-pill-btn:hover {
