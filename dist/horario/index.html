@@ -1,0 +1,1419 @@
+<!DOCTYPE html><html lang="es" data-lg-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/png" href="/assets/img/UNI.png"><meta name="description" content="Sistema de Planificación de Recursos Académicos y Empresariales - UNI EARPFIM"><title>UNI | EARPFIM - Mi Horario de Clases</title><!-- Google Fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/_astro/Layout.CUK4EyGI.css"></head><body><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=async e=>{await(await e())()};(self.Astro||(self.Astro={})).load=e,window.dispatchEvent(new Event(`astro:load`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="ZPAqU8" prefix="r1" component-url="/_astro/DashboardApp.CBtZj1sZ.js" component-export="default" renderer-url="/_astro/client.XI9U0KhD.js" props="{&quot;initialRole&quot;:[0,&quot;usuario&quot;],&quot;initialSection&quot;:[0,&quot;horario&quot;]}" ssr client="load" opts="{&quot;name&quot;:&quot;DashboardApp&quot;,&quot;value&quot;:true}" await-children><link rel="preload" as="image" href="/assets/img/UNI.png"/><div class="apple-dashboard"><header class="apple-menubar"><div class="menubar-left"><button class="sidebar-toggle" title="Alternar barra lateral" aria-label="Alternar barra lateral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg></button><img src="/assets/img/UNI.png" alt="UNI" class="menubar-logo"/><span class="menubar-title">UNI · EARPFIM</span><span class="menubar-badge">DOCENTE</span></div><div class="menubar-right"><div class="user-profile-chip"><span class="user-avatar">O</span><span class="user-name-text">Obregón Ramos, Máximo</span></div><button class="apple-logout-btn">Cerrar sesión</button></div></header><div class="dashboard-body"><div class="sidebar-backdrop " aria-hidden="true"></div><aside class="apple-sidebar open "><div class="sidebar-inner"><div class="sidebar-section-title">PORTAL ACADÉMICO</div><nav class="sidebar-nav-list"><button class="apple-nav-item "><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Panel Principal</span></button><button class="apple-nav-item active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Horario Académico</span></button></nav><div class="sidebar-footer"><div class="system-pill"><span class="pulse-dot"></span><span>Sistema activo 2026-I</span></div></div></div></aside><main class="apple-main-stage"><div class="mobile-section-tabs"><button class="mobile-tab-btn ">Panel Principal</button><button class="mobile-tab-btn active">Horario Académico</button></div><div class="apple-schedule-view"><div class="apple-schedule-container"><div class="schedule-headline-block"><div><span class="apple-category">Planificación Académica 2026</span><h1 class="schedule-main-title">Horario Oficial de Asignaturas</h1><p class="schedule-desc">Facultad de Ingeniería Mecánica · Ciclo 2024-II / Definitivo</p></div><div class="apple-header-actions"><div class="week-navigator"><button class="nav-btn" aria-label="Semana anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button><span class="week-label">Esta semana</span><button class="nav-btn" aria-label="Semana siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button></div><div class="view-selector"><button class="view-btn active" aria-label="Vista semana"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></button><button class="view-btn " aria-label="Vista agenda"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="18" x2="9" y2="6"></line><line x1="15" y1="18" x2="15" y2="6"></line><line x1="21" y1="18" x2="21" y2="6"></line><line x1="3" y1="18" x2="3" y2="6"></line></svg></button></div><div class="export-menu"><button class="export-btn" aria-label="Exportar horario"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></button></div><div class="apple-badges-row"><span class="apple-status-pill neutral">Sin clase en este momento</span><span class="apple-status-pill green">● Definitivo</span><span class="apple-status-pill neutral">7<!-- --> hrs / sem</span></div></div></div><div class="filter-bar"><span class="filter-label">Filtrar asignatura:</span><div class="filter-pills"><button class="filter-btn active">Todos</button><button class="filter-btn ">MC500</button><button class="filter-btn ">MC510</button><button class="filter-btn ">MC520</button></div></div><div class="table-wrapper-apple"><table class="apple-schedule-table"><thead><tr><th class="th-hour">Hora</th><th class="">Lunes</th><th class="">Martes</th><th class="">Miércoles</th><th class="">Jueves</th><th class="">Viernes</th><th class="">Sábado</th><th class="">Domingo</th></tr></thead><tbody><tr class=" tr-empty-row"><td class="td-hour ">07-08</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" "><td class="td-hour ">08-09</td><td class="td-empty "></td><td data-day="Martes" class="td-cell "><div class="apple-course-chip " style="background-color:rgba(0, 113, 227, 0.15);border-color:rgba(0, 113, 227, 0.35);color:#2997ff"><span class="chip-dot" style="background-color:#2997ff"></span><span class="chip-text">MC510-C/D / VIRTUAL(T)</span></div></td><td data-day="Miércoles" class="td-cell "><div class="apple-course-chip " style="background-color:rgba(175, 82, 222, 0.15);border-color:rgba(175, 82, 222, 0.35);color:#bf5af2"><span class="chip-dot" style="background-color:#bf5af2"></span><span class="chip-text">MC520-C/D / VIRTUAL(T)</span></div></td><td class="td-empty "></td><td data-day="Viernes" class="td-cell "><div class="apple-course-chip " style="background-color:rgba(48, 209, 88, 0.15);border-color:rgba(48, 209, 88, 0.35);color:#30d158"><span class="chip-dot" style="background-color:#30d158"></span><span class="chip-text">MC500-C/D / VIRTUAL(T)</span></div></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" "><td class="td-hour ">09-10</td><td class="td-empty "></td><td class="td-empty "></td><td data-day="Miércoles" class="td-cell "><div class="apple-course-chip " style="background-color:rgba(0, 113, 227, 0.15);border-color:rgba(0, 113, 227, 0.35);color:#2997ff"><span class="chip-dot" style="background-color:#2997ff"></span><span class="chip-text">MC510-C/D / VIRTUAL(T)</span></div></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" "><td class="td-hour ">10-11</td><td class="td-empty "></td><td data-day="Martes" class="td-cell "><div class="apple-course-chip " style="background-color:rgba(0, 113, 227, 0.15);border-color:rgba(0, 113, 227, 0.35);color:#2997ff"><span class="chip-dot" style="background-color:#2997ff"></span><span class="chip-text">MC510-C/D / VIRTUAL(T)</span></div></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">11-12</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">12-13</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">13-14</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" "><td class="td-hour ">14-15</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td data-day="Viernes" class="td-cell "><div class="apple-course-chip " style="background-color:rgba(175, 82, 222, 0.15);border-color:rgba(175, 82, 222, 0.35);color:#bf5af2"><span class="chip-dot" style="background-color:#bf5af2"></span><span class="chip-text">MC520-C/D / VIRTUAL(T)</span></div></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">15-16</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">16-17</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" "><td class="td-hour ">17-18</td><td class="td-empty "></td><td class="td-empty "></td><td data-day="Miércoles" class="td-cell "><div class="apple-course-chip " style="background-color:rgba(175, 82, 222, 0.15);border-color:rgba(175, 82, 222, 0.35);color:#bf5af2"><span class="chip-dot" style="background-color:#bf5af2"></span><span class="chip-text">MC520-C/D / VIRTUAL(T)</span></div></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">18-19</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">19-20</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">20-21</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">21-22</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr><tr class=" tr-empty-row"><td class="td-hour ">22-23</td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td><td class="td-empty "></td></tr></tbody></table></div><style>
+        .apple-schedule-container {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+          animation: appleFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes appleFadeIn {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header Actions */
+        .schedule-headline-block {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+          padding-bottom: 20px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          flex-wrap: wrap;
+          gap: 16px;
+        }
+
+        .apple-header-actions {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
+        .apple-category {
+          font-size: 12px;
+          font-weight: 600;
+          color: #2997ff;
+          letter-spacing: -0.01em;
+          text-transform: uppercase;
+        }
+
+        .schedule-main-title {
+          font-size: 32px;
+          font-weight: 700;
+          letter-spacing: -0.03em;
+          color: #f5f5f7;
+          margin: 6px 0 4px;
+        }
+
+        .schedule-desc {
+          font-size: 13.5px;
+          color: #86868b;
+        }
+
+        /* Week Navigator */
+        .week-navigator {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background: rgba(22, 22, 23, 0.85);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 980px;
+          padding: 6px 10px;
+        }
+
+        .nav-btn {
+          background: none;
+          border: none;
+          color: #86868b;
+          cursor: pointer;
+          padding: 6px 8px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-btn:hover {
+          color: #f5f5f7;
+          background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn:disabled {
+          opacity: 0.3;
+          cursor: not-allowed;
+        }
+
+        .week-label {
+          font-size: 13px;
+          font-weight: 500;
+          color: #f5f5f7;
+          white-space: nowrap;
+          min-width: 180px;
+          text-align: center;
+        }
+
+        .today-btn {
+          background: rgba(0, 113, 227, 0.15);
+          border: 1px solid rgba(0, 113, 227, 0.3);
+          color: #2997ff;
+          font-size: 12px;
+          font-weight: 500;
+          padding: 6px 14px;
+          border-radius: 980px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .today-btn:hover {
+          background: rgba(0, 113, 227, 0.25);
+        }
+
+        /* View Selector */
+        .view-selector {
+          display: flex;
+          background: rgba(22, 22, 23, 0.85);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 980px;
+          padding: 4px;
+        }
+
+        .view-btn {
+          background: none;
+          border: none;
+          color: #86868b;
+          cursor: pointer;
+          padding: 6px 10px;
+          border-radius: 980px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .view-btn:hover {
+          color: #f5f5f7;
+        }
+
+        .view-btn.active {
+          background: #0071e3;
+          color: #fff;
+        }
+
+        /* Export Menu */
+        .export-menu {
+          position: relative;
+        }
+
+        .export-btn {
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          color: #86868b;
+          cursor: pointer;
+          padding: 6px 10px;
+          border-radius: 980px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .export-btn:hover {
+          color: #f5f5f7;
+          background: rgba(255, 255, 255, 0.12);
+          border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .export-dropdown {
+          position: absolute;
+          top: calc(100% + 8px);
+          right: 0;
+          background: rgba(22, 22, 23, 0.95);
+          backdrop-filter: blur(30px);
+          -webkit-backdrop-filter: blur(30px);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 12px;
+          padding: 6px;
+          min-width: 260px;
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+          z-index: 100;
+          animation: dropdownIn 0.15s ease;
+        }
+
+        @keyframes dropdownIn {
+          from { opacity: 0; transform: translateY(-4px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .export-item {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 12px;
+          background: none;
+          border: none;
+          color: #f5f5f7;
+          font-size: 13px;
+          text-align: left;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: background 0.15s;
+        }
+
+        .export-item:hover {
+          background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Badges Row */
+        .apple-badges-row {
+          display: flex;
+          gap: 8px;
+          align-items: center;
+          flex-wrap: wrap;
+        }
+
+        .apple-status-pill {
+          font-size: 12px;
+          font-weight: 500;
+          padding: 6px 14px;
+          border-radius: 980px;
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+        }
+
+        .apple-status-pill.green {
+          background: rgba(48, 209, 88, 0.14);
+          color: #30d158;
+          border: 1px solid rgba(48, 209, 88, 0.3);
+        }
+
+        .apple-status-pill.neutral {
+          background: rgba(255, 255, 255, 0.08);
+          color: #d1d1d6;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .live-pill {
+          background: rgba(0, 113, 227, 0.2);
+          border: 1px solid #0071e3;
+          color: #2997ff;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .live-dot {
+          width: 7px;
+          height: 7px;
+          background: #30d158;
+          border-radius: 50%;
+          box-shadow: 0 0 10px #30d158;
+          animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        /* Filter Pills */
+        .filter-bar {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
+        .filter-label {
+          font-size: 12px;
+          color: #86868b;
+          font-weight: 500;
+        }
+
+        .filter-pills {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .filter-btn {
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          color: #86868b;
+          font-size: 12px;
+          padding: 5px 14px;
+          border-radius: 980px;
+          cursor: pointer;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .filter-btn:hover {
+          color: #f5f5f7;
+          background: rgba(255, 255, 255, 0.12);
+        }
+
+        .filter-btn.active {
+          background: #0071e3;
+          color: #ffffff;
+          border-color: #0071e3;
+          font-weight: 500;
+        }
+
+        /* Detail Callout */
+        .course-detail-callout {
+          background: rgba(22, 22, 23, 0.85);
+          backdrop-filter: blur(30px);
+          -webkit-backdrop-filter: blur(30px);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 18px;
+          padding: 16px 22px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+          animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .detail-main-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 14px;
+          flex-wrap: wrap;
+        }
+
+        .apple-primary-mini-btn,
+        .apple-secondary-mini-btn {
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 980px;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .apple-secondary-mini-btn {
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          color: #f5f5f7;
+          padding: 7px 14px;
+        }
+
+        .apple-secondary-mini-btn:hover {
+          background: rgba(255, 255, 255, 0.15);
+        }
+
+        .no-link-hint {
+          font-size: 12px;
+          color: #86868b;
+          padding: 0 4px;
+        }
+
+        .meeting-link-editor {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding-top: 12px;
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          flex-wrap: wrap;
+        }
+
+        .meeting-link-input {
+          flex: 1;
+          min-width: 220px;
+          height: 36px;
+          background: rgba(0, 0, 0, 0.45);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 980px;
+          padding: 0 14px;
+          color: #f5f5f7;
+          font-size: 12.5px;
+          font-family: inherit;
+        }
+
+        .meeting-link-input:focus {
+          border-color: #0071e3;
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.25);
+        }
+
+        .link-error-text {
+          width: 100%;
+          font-size: 11.5px;
+          color: #ff453a;
+        }
+
+        @keyframes slideDown {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-left {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        .detail-pill {
+          padding: 6px 12px;
+          border-radius: 980px;
+          font-size: 13px;
+          font-weight: 600;
+        }
+
+        .detail-title {
+          font-size: 15px;
+          font-weight: 600;
+          color: #f5f5f7;
+        }
+
+        .detail-meta {
+          font-size: 12px;
+          color: #86868b;
+          margin-top: 2px;
+        }
+
+        .detail-actions {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .apple-primary-mini-btn {
+          background: #0071e3;
+          color: #fff;
+          border: none;
+          padding: 7px 16px;
+          border-radius: 980px;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .apple-primary-mini-btn:hover {
+          background: #0077ed;
+          box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
+        }
+
+        .apple-close-btn {
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          color: #d1d1d6;
+          border-radius: 980px;
+          padding: 6px 14px;
+          font-size: 12px;
+          cursor: pointer;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .apple-close-btn:hover {
+          background: rgba(255, 255, 255, 0.18);
+          color: #fff;
+        }
+
+        /* Table - Vista Semana */
+        .table-wrapper-apple {
+          background: rgba(22, 22, 23, 0.65);
+          backdrop-filter: blur(30px) saturate(180%);
+          -webkit-backdrop-filter: blur(30px) saturate(180%);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 20px;
+          overflow-x: auto;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .apple-schedule-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12.5px;
+        }
+
+        .apple-schedule-table th {
+          background: rgba(30, 30, 32, 0.7);
+          padding: 14px 12px;
+          font-weight: 600;
+          color: #a1a1a6;
+          text-align: center;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          border-right: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .th-today {
+          background: rgba(0, 113, 227, 0.14) !important;
+          color: #2997ff !important;
+        }
+
+        .today-badge {
+          display: block;
+          font-size: 10px;
+          font-weight: 500;
+          color: #2997ff;
+          margin-top: 2px;
+          text-transform: uppercase;
+          letter-spacing: 0.02em;
+        }
+
+        .th-hour {
+          width: 90px;
+        }
+
+        .apple-schedule-table td {
+          padding: 8px 10px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+          border-right: 1px solid rgba(255, 255, 255, 0.04);
+          height: 48px;
+        }
+
+        .td-today-col {
+          background: rgba(0, 113, 227, 0.03);
+        }
+
+        .tr-current-hour {
+          background: rgba(255, 255, 255, 0.02);
+        }
+
+        .td-hour {
+          font-weight: 500;
+          color: #86868b;
+          text-align: center;
+          background: rgba(0, 0, 0, 0.2);
+          font-variant-numeric: tabular-nums;
+        }
+
+        .td-hour-current {
+          color: #2997ff;
+          font-weight: 600;
+          background: rgba(0, 113, 227, 0.12);
+        }
+
+        .td-empty {
+          background: transparent;
+        }
+
+        .apple-course-chip {
+          border: 1px solid transparent;
+          border-radius: 10px;
+          padding: 8px 10px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          cursor: pointer;
+          transition: filter 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .apple-course-chip:hover {
+          filter: brightness(1.16);
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        .apple-course-chip:active {
+          transform: scale(0.98);
+        }
+
+        .apple-course-chip.dimmed {
+          opacity: 0.15;
+          filter: grayscale(80%);
+        }
+
+        .chip-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+
+        .chip-text {
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: -0.01em;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        /* ===== VISTA AGENDA ===== */
+        .agenda-view {
+          background: rgba(22, 22, 23, 0.65);
+          backdrop-filter: blur(30px) saturate(180%);
+          -webkit-backdrop-filter: blur(30px) saturate(180%);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 20px;
+          padding: 24px;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .agenda-empty {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 60px 20px;
+          text-align: center;
+          color: #86868b;
+        }
+
+        .agenda-empty svg {
+          margin-bottom: 16px;
+          opacity: 0.5;
+        }
+
+        .agenda-empty p {
+          font-size: 15px;
+        }
+
+        .agenda-list {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .agenda-day-group {
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          padding-bottom: 20px;
+        }
+
+        .agenda-day-group:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        .agenda-day-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .agenda-day-name {
+          font-size: 14px;
+          font-weight: 600;
+          color: #f5f5f7;
+          text-transform: capitalize;
+        }
+
+        .agenda-day-count {
+          font-size: 12px;
+          color: #86868b;
+          background: rgba(255, 255, 255, 0.06);
+          padding: 2px 8px;
+          border-radius: 980px;
+        }
+
+        .agenda-items {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .agenda-item {
+          display: flex;
+          gap: 16px;
+          padding: 14px 16px;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(255, 255, 255, 0.06);
+          border-radius: 14px;
+          transition: all 0.2s;
+        }
+
+        .agenda-item:hover {
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .agenda-item.today {
+          border-color: rgba(0, 113, 227, 0.3);
+          background: rgba(0, 113, 227, 0.04);
+        }
+
+        .agenda-item.current {
+          border-color: #30d158;
+          background: rgba(48, 209, 88, 0.06);
+          box-shadow: 0 0 20px rgba(48, 209, 88, 0.15);
+        }
+
+        .agenda-time {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          min-width: 100px;
+        }
+
+        .agenda-time time {
+          font-size: 13px;
+          font-weight: 500;
+          color: #f5f5f7;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .live-indicator {
+          font-size: 9px;
+          font-weight: 600;
+          color: #30d158;
+          background: rgba(48, 209, 88, 0.15);
+          padding: 1px 6px;
+          border-radius: 980px;
+          animation: pulse 1.5s infinite;
+        }
+
+        .agenda-course {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding-left: 12px;
+          border-left: 3px solid transparent;
+        }
+
+        .course-code {
+          font-size: 12px;
+          font-weight: 600;
+          color: #2997ff;
+        }
+
+        .course-name {
+          font-size: 14px;
+          font-weight: 500;
+          color: #f5f5f7;
+        }
+
+        .course-meta {
+          font-size: 11px;
+          color: #86868b;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+          .schedule-main-title { font-size: 28px; }
+          .week-label { min-width: 140px; font-size: 12px; }
+        }
+
+        @media (max-width: 768px) {
+          .apple-schedule-container { gap: 16px; }
+
+          .schedule-headline-block {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            padding-bottom: 16px;
+          }
+
+          .apple-header-actions {
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .week-navigator {
+            order: -1;
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .week-label { min-width: auto; flex: 1; }
+
+          .view-selector, .export-menu { flex-shrink: 0; }
+
+          .apple-badges-row {
+            width: 100%;
+            justify-content: flex-start;
+          }
+
+          /* Tabla responsive - convertir a cards */
+          .table-wrapper-apple {
+            border-radius: 16px;
+          }
+
+          .apple-schedule-table thead {
+            display: none;
+          }
+
+          .apple-schedule-table tbody {
+            display: block;
+          }
+
+          .apple-schedule-table tr {
+            display: block;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            padding: 12px 16px;
+          }
+
+          .tr-current-hour {
+            border-color: rgba(0, 113, 227, 0.3);
+            background: rgba(0, 113, 227, 0.04);
+          }
+
+          .apple-schedule-table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            height: auto;
+          }
+
+          .apple-schedule-table td:last-child {
+            border-bottom: none;
+          }
+
+          .td-hour {
+            background: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: #a1a1a6;
+            padding-right: 12px;
+          }
+
+          .td-hour-current {
+            color: #2997ff;
+            background: none;
+          }
+
+          .tr-empty-row {
+            display: none !important;
+          }
+
+          .td-cell {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+          }
+
+          .td-cell::before {
+            content: attr(data-day);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #86868b;
+            min-width: 74px;
+            flex-shrink: 0;
+          }
+
+          .course-detail-callout {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            padding: 14px 16px;
+          }
+
+          .td-empty {
+            display: none;
+          }
+
+          .td-today-col {
+            background: none;
+          }
+
+          .apple-course-chip {
+            width: 100%;
+            justify-content: flex-start;
+            padding: 10px 12px;
+          }
+
+          .chip-text {
+            font-size: 12px;
+          }
+
+          /* Filtro pills scroll horizontal */
+          .filter-pills {
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+          }
+
+          .filter-pills::-webkit-scrollbar {
+            height: 4px;
+          }
+
+          /* Agenda mobile */
+          .agenda-view {
+            padding: 16px;
+            border-radius: 16px;
+          }
+
+          .agenda-item {
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+          }
+
+          .agenda-time {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            min-width: auto;
+          }
+
+          .agenda-course {
+            padding-left: 0;
+            border-left: none;
+            border-top: 2px solid;
+            padding-top: 8px;
+          }
+
+          .course-meta { display: none; }
+
+          .export-dropdown {
+            left: 0;
+            right: auto;
+            min-width: 220px;
+            max-width: calc(100vw - 48px);
+          }
+        }
+
+        @media (max-width: 480px) {
+          .schedule-main-title { font-size: 24px; }
+          .filter-btn { padding: 4px 10px; font-size: 11px; }
+          .apple-status-pill { padding: 4px 10px; font-size: 11px; }
+          .detail-actions { flex-direction: column; width: 100%; }
+          .apple-primary-mini-btn, .apple-close-btn { width: 100%; }
+          .week-navigator { padding: 4px 8px; }
+          .nav-btn { padding: 4px 6px; }
+        }
+      </style></div></div></main></div><style>
+        .apple-dashboard {
+          min-height: 100vh;
+          background: #000000;
+          color: #f5f5f7;
+          display: flex;
+          flex-direction: column;
+        }
+
+        /* Top Menu Bar */
+        .apple-menubar {
+          height: 48px;
+          background: rgba(22, 22, 23, 0.85);
+          backdrop-filter: blur(25px) saturate(190%);
+          -webkit-backdrop-filter: blur(25px) saturate(190%);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 0 18px;
+          position: sticky;
+          top: 0;
+          z-index: 200;
+        }
+
+        .menubar-left {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .sidebar-toggle {
+          background: none;
+          border: none;
+          color: #86868b;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          padding: 4px;
+          border-radius: 6px;
+          transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .sidebar-toggle:hover {
+          color: #ffffff;
+          background: rgba(255, 255, 255, 0.1);
+        }
+
+        .menubar-logo {
+          width: 22px;
+          height: auto;
+        }
+
+        .menubar-title {
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: -0.01em;
+          color: #f5f5f7;
+        }
+
+        .menubar-badge {
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 980px;
+          font-size: 10px;
+          font-weight: 500;
+          color: #86868b;
+          padding: 2px 8px;
+        }
+
+        .menubar-right {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+        }
+
+        .user-profile-chip {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background: rgba(255, 255, 255, 0.06);
+          padding: 3px 10px 3px 4px;
+          border-radius: 980px;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .user-avatar {
+          width: 24px;
+          height: 24px;
+          background: #0071e3;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 12px;
+          font-weight: 600;
+          color: #fff;
+        }
+
+        .user-name-text {
+          font-size: 12px;
+          color: #d1d1d6;
+        }
+
+        .apple-logout-btn {
+          background: transparent;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          color: #86868b;
+          font-size: 11px;
+          padding: 5px 12px;
+          border-radius: 980px;
+          cursor: pointer;
+          transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .apple-logout-btn:hover {
+          color: #ff453a;
+          border-color: rgba(255, 69, 58, 0.4);
+          background: rgba(255, 69, 58, 0.08);
+        }
+
+        /* Layout Body */
+        .dashboard-body {
+          display: flex;
+          flex: 1;
+        }
+
+        /* Apple Sidebar */
+        .apple-sidebar {
+          width: 250px;
+          flex-shrink: 0;
+          overflow: hidden;
+          background: rgba(18, 18, 19, 0.7);
+          backdrop-filter: blur(25px);
+          -webkit-backdrop-filter: blur(25px);
+          border-right: 1px solid rgba(255, 255, 255, 0.08);
+          transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.38s ease, background-color 0.38s ease;
+          will-change: width;
+        }
+
+        .sidebar-inner {
+          width: 250px;
+          height: 100%;
+          padding: 24px 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          opacity: 1;
+          transform: translateX(0);
+          transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .apple-sidebar.collapsed {
+          width: 0;
+          border-right-color: transparent;
+          pointer-events: none;
+        }
+
+        .apple-sidebar.collapsed .sidebar-inner {
+          opacity: 0;
+          transform: translateX(-18px);
+        }
+
+        .mobile-section-tabs {
+          display: none;
+        }
+
+        .sidebar-section-title {
+          font-size: 11px;
+          font-weight: 600;
+          color: #6e6e73;
+          letter-spacing: 0.04em;
+          padding-left: 10px;
+        }
+
+        .sidebar-nav-list {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .apple-nav-item {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          width: 100%;
+          padding: 10px 12px;
+          background: transparent;
+          border: none;
+          border-radius: 10px;
+          color: #86868b;
+          font-size: 13px;
+          font-weight: 400;
+          cursor: pointer;
+          transition: color 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+          text-align: left;
+        }
+
+        .apple-nav-item:hover {
+          color: #f5f5f7;
+          background: rgba(255, 255, 255, 0.06);
+        }
+
+        .apple-nav-item.active {
+          color: #ffffff;
+          background: rgba(0, 113, 227, 0.18);
+          font-weight: 500;
+        }
+
+        .apple-nav-item.active svg {
+          stroke: #2997ff;
+        }
+
+        .sidebar-footer {
+          margin-top: auto;
+          padding-top: 16px;
+          border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .system-pill {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 11px;
+          color: #86868b;
+          padding: 6px 10px;
+        }
+
+        .pulse-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #30d158;
+          box-shadow: 0 0 8px rgba(48, 209, 88, 0.8);
+        }
+
+        /* Stage */
+        .apple-main-stage {
+          flex: 1;
+          padding: 36px 40px;
+          max-width: 1300px;
+          margin: 0 auto;
+          width: 100%;
+        }
+
+        /* Hero Apple Card */
+        .apple-hero-card {
+          background: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(0, 113, 227, 0.18), transparent 75%),
+                      rgba(22, 22, 23, 0.65);
+          backdrop-filter: blur(30px);
+          -webkit-backdrop-filter: blur(30px);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 24px;
+          padding: 48px 44px;
+          margin-bottom: 32px;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-eyebrow {
+          font-size: 13px;
+          font-weight: 600;
+          color: #2997ff;
+          letter-spacing: -0.01em;
+          text-transform: uppercase;
+        }
+
+        .hero-heading {
+          font-size: 38px;
+          font-weight: 700;
+          letter-spacing: -0.03em;
+          color: #f5f5f7;
+          margin: 10px 0 12px;
+        }
+
+        .hero-subheading {
+          font-size: 16px;
+          color: #86868b;
+          max-width: 650px;
+          line-height: 1.5;
+          margin-bottom: 28px;
+        }
+
+        .apple-primary-pill {
+          background: #0071e3;
+          color: #ffffff;
+          border: none;
+          border-radius: 980px;
+          padding: 12px 26px;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .apple-primary-pill:hover {
+          background: #0077ed;
+          box-shadow: 0 6px 20px rgba(0, 113, 227, 0.38);
+        }
+
+        /* Apple Grid */
+        .apple-grid-cards {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 20px;
+        }
+
+        .apple-feature-card {
+          background: rgba(22, 22, 23, 0.65);
+          backdrop-filter: blur(25px);
+          -webkit-backdrop-filter: blur(25px);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 20px;
+          padding: 30px 26px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .apple-feature-card:hover {
+          background: rgba(30, 30, 32, 0.85);
+          border-color: rgba(255, 255, 255, 0.18);
+          transform: translateY(-2px);
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .feature-icon-wrapper {
+          width: 44px;
+          height: 44px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 6px;
+        }
+
+        .feature-icon-wrapper.blue {
+          background: rgba(0, 113, 227, 0.16);
+          color: #2997ff;
+        }
+
+        .feature-icon-wrapper.purple {
+          background: rgba(175, 82, 222, 0.16);
+          color: #bf5af2;
+        }
+
+        .feature-icon-wrapper.green {
+          background: rgba(48, 209, 88, 0.16);
+          color: #30d158;
+        }
+
+        .apple-feature-card h3 {
+          font-size: 18px;
+          font-weight: 600;
+          letter-spacing: -0.015em;
+          color: #f5f5f7;
+        }
+
+        .apple-feature-card p {
+          font-size: 13.5px;
+          color: #86868b;
+          line-height: 1.45;
+          flex: 1;
+        }
+
+        .card-link {
+          background: none;
+          border: none;
+          padding: 0;
+          text-align: left;
+          font-family: inherit;
+          font-size: 13px;
+          color: #2997ff;
+          font-weight: 500;
+          cursor: pointer;
+          display: inline-block;
+          margin-top: 8px;
+          transition: color 0.15s;
+        }
+
+        .card-link:hover {
+          text-decoration: underline;
+        }
+
+        .sidebar-backdrop {
+          display: none;
+        }
+
+        @media (max-width: 768px) {
+          .sidebar-backdrop {
+            display: block;
+            position: fixed;
+            inset: 48px 0 0 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 140;
+          }
+          .sidebar-backdrop.visible {
+            opacity: 1;
+            pointer-events: auto;
+          }
+          .apple-sidebar {
+            position: fixed;
+            top: 48px;
+            bottom: 0;
+            left: 0;
+            width: 250px !important;
+            background: rgba(18, 18, 19, 0.92);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            transform: translateX(-100%);
+            pointer-events: none;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+            z-index: 150;
+          }
+          .apple-sidebar .sidebar-inner {
+            opacity: 1 !important;
+            transform: none !important;
+          }
+          .apple-sidebar.mobile-open {
+            transform: translateX(0);
+            pointer-events: auto;
+            box-shadow: 16px 0 40px rgba(0, 0, 0, 0.6);
+          }
+          .mobile-section-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: rgba(22, 22, 23, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 980px;
+            padding: 4px;
+          }
+          .mobile-tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: #86868b;
+            font-size: 12.5px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 980px;
+            cursor: pointer;
+            transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+          }
+          .mobile-tab-btn.active {
+            background: #0071e3;
+            color: #ffffff;
+          }
+          .apple-main-stage {
+            padding: 18px 16px;
+          }
+          .apple-hero-card {
+            padding: 28px 20px;
+            margin-bottom: 20px;
+          }
+          .hero-heading {
+            font-size: 26px;
+          }
+          .hero-subheading {
+            font-size: 14px;
+            margin-bottom: 20px;
+          }
+          .apple-grid-cards {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .apple-menubar {
+            padding: 0 12px;
+          }
+          .menubar-badge,
+          .user-name-text {
+            display: none;
+          }
+          .user-profile-chip {
+            padding: 3px;
+          }
+          .menubar-right {
+            gap: 8px;
+          }
+        }
+      </style></div><!--astro:end--></astro-island></body></html>

@@ -1,0 +1,192 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* ============================================================
+   CSS VARIABLES — Glass Palette
+   ============================================================ */
+:root {
+    /* Legacy variables kept for backward-compat */
+    --color-gray: #141518;
+    --color-negro: #000;
+    --color-rojo2: #E5364A;
+    --color-gray-claro: #323335;
+    --color-blanco: #fff;
+    --color-medioBlanco: rgba(255, 255, 255, 0.07);
+    --color-blancoOscuro: rgba(255, 255, 255, 0.15);
+    --color-azul: #4f8ef7;
+    --color-celeste: #60a5fa;
+    --color-azul-transparente: rgba(79, 142, 247, 0.15);
+
+    /* Glass design system */
+    --glass-bg: rgba(255, 255, 255, 0.12);
+    --glass-border: rgba(255, 255, 255, 0.25);
+    --glass-blur: blur(20px);
+    --accent: #4f8ef7;
+    --accent-dark: #1a5cf6;
+    --text-primary: #0f172a;
+    --text-secondary: rgba(15, 23, 42, 0.6);
+    --surface: rgba(255, 255, 255, 0.70);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* ============================================================
+   GLOBAL
+   ============================================================ */
+img::selection {
+    display: none;
+}
+
+/* Animated liquid gradient — applied to the app body (views) */
+body {
+    background: linear-gradient(135deg, #0d1b6e, #3b1fa8, #0ea5e9);
+    background-size: 300% 300%;
+    animation: liquidShiftApp 16s ease infinite;
+    min-height: 100vh;
+}
+
+@keyframes liquidShiftApp {
+    0%   { background-position: 0%   50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0%   50%; }
+}
+
+/* ============================================================
+   HEADER BAR — Glass with gradient accent
+   ============================================================ */
+.header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(100% - 300px);
+    transform: translateX(300px);
+    transition: .3s ease-out;
+    height: 60px;
+    background: linear-gradient(90deg, rgba(79,142,247,0.55) 0%, rgba(26,92,246,0.45) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.18);
+    position: relative;
+    z-index: 100;
+}
+
+.header.completo {
+    width: 100%;
+    transform: translateX(0);
+    transition: .3s ease-out;
+}
+
+/* --- Left cluster (hamburger + name) --- */
+.header .one {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.header .one .abrir-menu {
+    cursor: pointer;
+    margin-left: 20px;
+}
+
+.header .one .cerrar-menu {
+    cursor: pointer;
+    margin-left: 0px;
+}
+
+/* Hamburger lines — white */
+.header .one .abrir-menu span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 4px;
+    background: #fff;
+    border-radius: 2px;
+}
+
+.header .one .abrir-menu.desactivado span {
+    display: none;
+}
+
+.header .one .abrir-menu .line-one {
+    margin-bottom: 4px;
+}
+
+.header .one .abrir-menu .line-two {
+    margin-bottom: 4px;
+}
+
+.header .one .cerrar-menu span {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 4px;
+    background: #fff;
+    border-radius: 2px;
+}
+
+.header .one .cerrar-menu.activo span {
+    display: flex;
+}
+
+.header .one .cerrar-menu .line-one {
+    margin-bottom: 4px;
+}
+
+.header .one .cerrar-menu .line-two {
+    margin-bottom: 4px;
+}
+
+/* App name in header */
+.header .name {
+    margin-left: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-blanco);
+}
+
+/* Settings & Logout */
+.header .settings {
+    position: absolute;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+    background: rgba(229, 54, 74, 0.28);
+    border-color: rgba(229, 54, 74, 0.50);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(229, 54, 74, 0.25);
+}
