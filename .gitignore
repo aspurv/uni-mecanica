@@ -6,3 +6,10 @@ node_modules/
 
 # Respaldos generados por la migración de claves
 *.sql
+
+# Configuraciones y skills personales de Claude Code (nunca subir al repositorio)
+.agents/
+
+# Configuración del proyecto Claude Code (local only)
+.claude/
+

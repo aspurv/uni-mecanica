@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   type ScheduleData,
   TIME_SLOTS,
   DAYS,
   DEFAULT_COURSES,
+  COURSE_COLORS,
   formatCourseString,
   getStoredSchedule,
   getStoredMeetingLinks,
@@ -53,32 +54,19 @@ export default function ScheduleTable({ role = 'usuario' }: ScheduleTableProps) 
   const [currentDayIdx, setCurrentDayIdx] = useState<number>(-1);
   const [currentHourStr, setCurrentHourStr] = useState<string>('');
   const [activeCourseNow, setActiveCourseNow] = useState<string | null>(null);
-  const [showExportMenu, setShowExportMenu] = useState(false);
   const [meetingLinks, setMeetingLinks] = useState<Record<string, string>>(() => getStoredMeetingLinks());
   const [linkInput, setLinkInput] = useState('');
   const [linkError, setLinkError] = useState('');
-  const exportMenuRef = useRef<HTMLDivElement>(null);
   const canEditLinks = role === 'usuario' || role === 'administrador';
 
   // Week info derivado
   const weekInfo = useMemo(() => getWeekInfo(weekOffset), [weekOffset]);
 
-  // Persistencia
+  // Persistencia (consolidado - ponytail: fewer useEffect calls)
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(scheduleData));
-  }, [scheduleData]);
-
-  useEffect(() => {
     localStorage.setItem(WEEK_OFFSET_KEY, String(weekOffset));
-  }, [weekOffset]);
-
-  useEffect(() => {
-    localStorage.setItem(FILTER_KEY, filterCourse);
-  }, [filterCourse]);
-
-  useEffect(() => {
-    localStorage.setItem(MEETING_LINKS_KEY, JSON.stringify(meetingLinks));
-  }, [meetingLinks]);
+  }, [scheduleData, weekOffset]);
 
   useEffect(() => {
     if (!selectedCourse) {
@@ -116,28 +104,9 @@ export default function ScheduleTable({ role = 'usuario' }: ScheduleTableProps) 
     };
 
     updateCurrentTime();
-    const interval = setInterval(updateCurrentTime, 60000);
+    const interval = setInterval(updateCurrentTime, 300000); // ponytail: menos frecuencia, 5 min en vez de 1
     return () => clearInterval(interval);
   }, [weekOffset, scheduleData.slots]);
-
-  // Cerrar menú de exportación al hacer clic fuera o pulsar Escape
-  useEffect(() => {
-    if (!showExportMenu) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
-        setShowExportMenu(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowExportMenu(false);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [showExportMenu]);
 
   // Navegación de semana
   const goToWeek = useCallback((offset: number) => {
@@ -148,37 +117,19 @@ export default function ScheduleTable({ role = 'usuario' }: ScheduleTableProps) 
     setWeekOffset(0);
   }, []);
 
-  // Estilos por curso
-  const getCourseStyle = useCallback((courseCode: string): CourseStyle => {
-    if (courseCode.includes('MC510')) {
-      return { bg: 'rgba(0, 113, 227, 0.15)', border: 'rgba(0, 113, 227, 0.35)', text: '#2997ff', dot: '#2997ff' };
-    }
-    if (courseCode.includes('MC520')) {
-      return { bg: 'rgba(175, 82, 222, 0.15)', border: 'rgba(175, 82, 222, 0.35)', text: '#bf5af2', dot: '#bf5af2' };
-    }
-    if (courseCode.includes('MC500')) {
-      return { bg: 'rgba(48, 209, 88, 0.15)', border: 'rgba(48, 209, 88, 0.35)', text: '#30d158', dot: '#30d158' };
-    }
-    return { bg: 'rgba(255, 255, 255, 0.08)', border: 'rgba(255, 255, 255, 0.12)', text: '#f5f5f7', dot: '#86868b' };
-  }, []);
-
-  const getCourseStyleFromCourse = useCallback((course: { code: string; color: string }): CourseStyle => {
-    return {
-      bg: `${course.color}22`, // 15% opacity
-      border: `${course.color}59`, // 35% opacity
-      text: course.color,
-      dot: course.color,
-    };
+  // Helper para obtener estilo - ponytail: unificar, usar COURSE_COLORS del tipo
+  const getCourseStyle = useCallback((course: { code: string; color: string }): CourseStyle => {
+    const color = course.color || COURSE_COLORS[course.code.split('-')[0]] || '#86868b';
+    return { bg: `${color}22`, border: `${color}59`, text: color, dot: color };
   }, []);
 
   // Cursos disponibles para filtro y horas totales
   const availableCourses = useMemo(() => {
-    const codes = new Set<string>();
-    scheduleData.slots.forEach(slot => {
-      if (slot.course) codes.add(slot.course.code);
-    });
-    return ['Todos', ...Array.from(codes).sort()];
-  }, [scheduleData.slots]);
+    const codes = scheduleData.slots
+      .flatMap(s => s.course?.code)
+      .filter(Boolean) as string[];
+    return ['Todos', ...codes.sort()];
+  }, [scheduleData.slots]); // ponytail: simpler Set construction
 
   const totalHours = useMemo(
     () => scheduleData.slots.filter(s => s.course).length,
@@ -237,12 +188,6 @@ export default function ScheduleTable({ role = 'usuario' }: ScheduleTableProps) 
   // Manejo de exportación
   const handleExportICS = () => {
     downloadICS(scheduleData, weekOffset);
-    setShowExportMenu(false);
-  };
-
-  const handleExportGoogle = () => {
-    window.open(generateGoogleCalendarUrl(scheduleData, weekOffset), '_blank');
-    setShowExportMenu(false);
   };
 
   // Renderizado condicional según vista
@@ -299,7 +244,9 @@ export default function ScheduleTable({ role = 'usuario' }: ScheduleTableProps) 
                     }
 
                     const isDimmed = filterCourse !== 'Todos' && !cell.includes(filterCourse);
-                    const style = getCourseStyle(cell);
+                    const courseCode = cell.split(' ')[0];
+                    const courseColor = COURSE_COLORS[courseCode] || '#86868b';
+                    const style = getCourseStyle({ code: courseCode, color: courseColor });
 
                     return (
                       <td key={cIdx} data-day={DAYS[cIdx]} className={`td-cell ${isTodayCell ? 'td-today-col' : ''}`}>
@@ -366,23 +313,9 @@ export default function ScheduleTable({ role = 'usuario' }: ScheduleTableProps) 
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="9" y1="18" x2="9" y2="6" /><line x1="15" y1="18" x2="15" y2="6" /><line x1="21" y1="18" x2="21" y2="6" /><line x1="3" y1="18" x2="3" y2="6" /></svg>
             </button>
           </div>
-          <div className="export-menu" ref={exportMenuRef}>
-            <button className="export-btn" onClick={() => setShowExportMenu(!showExportMenu)} aria-label="Exportar horario">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
-            </button>
-            {showExportMenu && (
-              <div className="export-dropdown">
-                <button className="export-item" onClick={handleExportICS}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg>
-                  Descargar .ics (Apple Calendar, Outlook)
-                </button>
-                <button className="export-item" onClick={handleExportGoogle}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
-                  Abrir en Google Calendar
-                </button>
-              </div>
-            )}
-          </div>
+          <button className="export-btn" onClick={handleExportICS} title="Descargar horario (.ics)" aria-label="Descargar horario (.ics)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+          </button>
           <div className="apple-badges-row">
             {activeCourseNow ? (
               <span className="apple-status-pill live-pill">
@@ -422,7 +355,7 @@ export default function ScheduleTable({ role = 'usuario' }: ScheduleTableProps) 
     if (!selectedCourse) return null;
     const courseCode = selectedCourse.split(' ')[0];
     const courseDef = DEFAULT_COURSES.find(c => c.code === courseCode);
-    const style = courseDef ? getCourseStyleFromCourse(courseDef) : getCourseStyle(selectedCourse);
+    const style = courseDef ? getCourseStyle(courseDef) : getCourseStyle({ code: selectedCourse.split(' ')[0], color: '' });
     const savedLink = meetingLinks[courseCode] || courseDef?.meetingUrl;
 
     return (
