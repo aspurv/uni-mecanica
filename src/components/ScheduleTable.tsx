@@ -568,7 +568,7 @@ export default function ScheduleTable() {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.2s;
+          transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .nav-btn:hover {
@@ -602,12 +602,11 @@ export default function ScheduleTable() {
           display: flex;
           align-items: center;
           gap: 6px;
-          transition: all 0.2s;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .today-btn:hover {
           background: rgba(0, 113, 227, 0.25);
-          transform: scale(1.02);
         }
 
         /* View Selector */
@@ -631,7 +630,7 @@ export default function ScheduleTable() {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.2s;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .view-btn:hover {
@@ -658,7 +657,7 @@ export default function ScheduleTable() {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.2s;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .export-btn:hover {
@@ -788,7 +787,7 @@ export default function ScheduleTable() {
           padding: 5px 14px;
           border-radius: 980px;
           cursor: pointer;
-          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .filter-btn:hover {
@@ -863,12 +862,12 @@ export default function ScheduleTable() {
           font-size: 12px;
           font-weight: 500;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .apple-primary-mini-btn:hover {
           background: #0077ed;
-          transform: scale(1.02);
+          box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
         }
 
         .apple-close-btn {
@@ -879,7 +878,7 @@ export default function ScheduleTable() {
           padding: 6px 14px;
           font-size: 12px;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .apple-close-btn:hover {
@@ -974,13 +973,16 @@ export default function ScheduleTable() {
           align-items: center;
           gap: 6px;
           cursor: pointer;
-          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: filter 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .apple-course-chip:hover {
-          transform: scale(1.02);
-          filter: brightness(1.2);
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+          filter: brightness(1.16);
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+
+        .apple-course-chip:active {
+          transform: scale(0.98);
         }
 
         .apple-course-chip.dimmed {

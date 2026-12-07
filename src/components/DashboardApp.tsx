@@ -164,7 +164,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
                 
                 <div className="hero-action-row">
                   <button 
-                    className="apple-primary-pill"
+className="apple-primary-pill"
                     onClick={() => setCurrentSection('horario')}
                   >
                     Ver mi horario de clases →
@@ -259,7 +259,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
           align-items: center;
           padding: 4px;
           border-radius: 6px;
-          transition: all 0.2s;
+          transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .sidebar-toggle:hover {
@@ -331,7 +331,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
           padding: 5px 12px;
           border-radius: 980px;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .apple-logout-btn:hover {
@@ -413,7 +413,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
           font-size: 13px;
           font-weight: 400;
           cursor: pointer;
-          transition: all 0.18s ease;
+          transition: color 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
           text-align: left;
         }
 
@@ -510,13 +510,12 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
           font-size: 14px;
           font-weight: 500;
           cursor: pointer;
-          transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .apple-primary-pill:hover {
           background: #0077ed;
-          transform: scale(1.02);
-          box-shadow: 0 6px 20px rgba(0, 113, 227, 0.45);
+          box-shadow: 0 6px 20px rgba(0, 113, 227, 0.38);
         }
 
         /* Apple Grid */
@@ -667,7 +666,7 @@ export default function DashboardApp({ initialRole = 'usuario', initialSection =
             padding: 8px 12px;
             border-radius: 980px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
           }
           .mobile-tab-btn.active {
             background: #0071e3;
